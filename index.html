@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
@@ -57,7 +57,6 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">大安一處入口網</h1>
-              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 shrink-0">互動原型・示範資料</span>
             </div>
             <p class="text-xs text-slate-500 truncate">2026年12月｜內部同仁專屬作業平台</p>
           </div>
@@ -270,6 +269,10 @@
             <i data-lucide="check-circle-2" class="w-4 h-4"></i>
             <span>我已報名 0 場活動</span>
           </div>
+          <button id="btn-event-google-form" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium transition shrink-0">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            <span>開啟 Google 報名表單</span>
+          </button>
           <button id="btn-add-event" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium transition shrink-0">
             <i data-lucide="image-plus" class="w-4 h-4"></i>
             <span>新增活動／海報</span>
@@ -300,6 +303,10 @@
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
             <input id="product-search" type="text" placeholder="搜尋商品名稱或關鍵字..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
+          <button id="btn-product-cloud-drive" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium transition shrink-0">
+            <i data-lucide="folder-lock" class="w-4 h-4"></i>
+            <span>開啟內部 DM 雲端庫</span>
+          </button>
           <button id="btn-add-product" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium transition shrink-0">
             <i data-lucide="image-plus" class="w-4 h-4"></i>
             <span>新增商品 DM</span>
@@ -351,6 +358,10 @@
                 <span>上傳更新 Excel 檔</span>
               </label>
               <input id="peak-excel-input" type="file" accept=".xlsx,.xls" class="hidden" />
+              <button id="btn-peak-cloud-sheet" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+                <span>開啟雲端受限報表</span>
+              </button>
               <button id="btn-peak-full-modal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium transition">
                 <i data-lucide="table-2" class="w-4 h-4"></i>
                 <span>網頁看完整資料</span>
@@ -526,10 +537,16 @@
           <h2 class="text-lg font-bold text-slate-900">人力報表與增員漏斗追蹤</h2>
           <p class="text-xs sm:text-sm text-slate-500">追蹤準增員對象進度、考照狀態與報聘階段，支援一鍵推進狀態</p>
         </div>
-        <button id="btn-add-recruit" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium shadow-sm transition shrink-0">
-          <i data-lucide="user-plus" class="w-4 h-4"></i>
-          <span>新增準增員名單</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btn-manpower-cloud-sheet" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium shadow-sm transition">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+            <span>開啟受限人力試算表</span>
+          </button>
+          <button id="btn-add-recruit" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium shadow-sm transition">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>新增準增員名單</span>
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
@@ -563,7 +580,7 @@
   <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 mt-10">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p>大安一處內部資訊網原型｜僅限受邀同仁登入檢視，請勿對外轉傳內部業績與個資。</p>
+      <p>大安一處內部資訊網｜僅限受邀同仁登入檢視，請勿對外轉傳內部業績與個資。</p>
       <p>正式上線可串接 Google 試算表與 Google 表單實現 0 元自動同步</p>
     </div>
   </footer>
@@ -591,6 +608,38 @@
   <input id="poster-file-input" type="file" accept="image/*" class="hidden" />
 
   <script>
+    // =========================================================================
+    // 【大安一處專屬 Google 連結設定區】
+    // 請將各項目雙引號 "" 內貼上你們公用雲端的「受限連結」(https://...)
+    // 貼上後存檔並重新上傳到 GitHub Pages，對應按鈕就會直接開啟受權限保護的檔案！
+    // 若暫時留空 ""，按鈕會維持原本的互動示範模式。
+    // =========================================================================
+    const PORTAL_LINKS = {
+      peakSheetUrl: "",         // 半年競賽（高峰／新高峰）受限 Google 試算表網址
+      peakDriveFolderUrl: "",   // 半年競賽原始 Excel 受限雲端資料夾網址（供同仁下載）
+      monthlySaleFormUrl: "",   // 每月競賽業績登記 Google 表單網址
+      monthlyBoardSheetUrl: "", // 每月競賽排行榜受限 Google 試算表網址
+      eventSignupFormUrl: "",   // 活動報名 Google 表單網址
+      productDriveUrl: "",      // 主力商品 DM 與內部教材受限雲端資料夾網址
+      manpowerSheetUrl: "",     // 人力報表與增員追蹤受限 Google 試算表網址
+      formsDriveUrl: "",        // 常用理賠／契約變更表單雲端資料夾網址
+      underwritingDocUrl: "",   // 核保照會範例庫受限文件網址
+      meetingRoomFormUrl: ""    // 會議室預約表單或日曆網址
+    };
+
+    function openExternalOrFallback(linkKey, label, fallbackFn) {
+      const url = (PORTAL_LINKS[linkKey] || '').trim();
+      if (url && /^https?:\/\//i.test(url)) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (typeof fallbackFn === 'function') {
+        fallbackFn();
+      } else {
+        showToast(`尚未設定「${label}」的 Google 連結（請於 PORTAL_LINKS.${linkKey} 填入網址）`);
+      }
+    }
+
     const STORAGE_KEY = 'branch_portal_daan_v2';
     const STAGES = ['初步接觸', '參加創說會', '準備考照', '已登錄報聘'];
 
@@ -1738,8 +1787,12 @@
       });
 
       // Header & banner buttons
-      document.getElementById('btn-quick-record').addEventListener('click', openRecordSaleModal);
-      document.getElementById('btn-comp-add').addEventListener('click', openRecordSaleModal);
+      document.getElementById('btn-quick-record').addEventListener('click', () => openExternalOrFallback('monthlySaleFormUrl', '每月業績登記表單', openRecordSaleModal));
+      document.getElementById('btn-comp-add').addEventListener('click', () => openExternalOrFallback('monthlySaleFormUrl', '每月業績登記表單', openRecordSaleModal));
+      document.getElementById('btn-peak-cloud-sheet').addEventListener('click', () => openExternalOrFallback('peakSheetUrl', '半年競賽受限 Google 試算表', openPeakFullModal));
+      document.getElementById('btn-event-google-form').addEventListener('click', () => openExternalOrFallback('eventSignupFormUrl', '活動報名 Google 表單'));
+      document.getElementById('btn-product-cloud-drive').addEventListener('click', () => openExternalOrFallback('productDriveUrl', '主力商品 DM 雲端資料夾'));
+      document.getElementById('btn-manpower-cloud-sheet').addEventListener('click', () => openExternalOrFallback('manpowerSheetUrl', '人力追蹤受限 Google 試算表'));
       document.getElementById('btn-new-bulletin').addEventListener('click', openNewBulletinModal);
       document.getElementById('btn-add-recruit').addEventListener('click', openAddRecruitModal);
       document.getElementById('btn-new-comp').addEventListener('click', openNewCompModal);
@@ -1784,7 +1837,7 @@
         renderPeakDashboard();
       });
       document.getElementById('btn-peak-full-modal').addEventListener('click', openPeakFullModal);
-      document.getElementById('btn-peak-download').addEventListener('click', downloadPeakExcel);
+      document.getElementById('btn-peak-download').addEventListener('click', () => openExternalOrFallback('peakDriveFolderUrl', '半年競賽原始 Excel 雲端資料夾', downloadPeakExcel));
       document.getElementById('btn-add-event').addEventListener('click', openAddEventModal);
       document.getElementById('btn-add-product').addEventListener('click', openAddProductModal);
 
@@ -1910,8 +1963,16 @@
       });
 
       // Quick tools sidebar
-      document.querySelectorAll('.quick-tool-btn').forEach(btn => {
-        btn.addEventListener('click', () => showToast(btn.dataset.quickToast));
+      const quickKeys = ['formsDriveUrl', 'underwritingDocUrl', 'meetingRoomFormUrl', null];
+      document.querySelectorAll('.quick-tool-btn').forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          const key = quickKeys[idx];
+          if (key) {
+            openExternalOrFallback(key, btn.querySelector('p') ? btn.querySelector('p').textContent : '雲端連結', () => showToast(btn.dataset.quickToast));
+          } else {
+            showToast(btn.dataset.quickToast);
+          }
+        });
       });
 
       // Bulletin filters & detail delegation
