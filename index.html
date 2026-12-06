@@ -1,0 +1,2482 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大安一處｜內部日常資訊入口網</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-btn {
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+    }
+    .card-hover {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.08);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeSlide 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-sm shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">大安一處入口網</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 shrink-0">互動原型・示範資料</span>
+            </div>
+            <p class="text-xs text-slate-500 truncate">2026年12月｜內部同仁專屬作業平台</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-quick-record" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium shadow-sm transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>登記業績</span>
+          </button>
+          <button id="btn-reset-demo" type="button" title="重設示範資料" class="p-2 rounded-lg border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav aria-label="主要分頁" class="flex items-center gap-1.5 pb-3 overflow-x-auto no-scrollbar">
+        <button type="button" data-tab="bulletin" class="tab-btn active flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 shrink-0">
+          <i data-lucide="megaphone" class="w-4 h-4"></i>
+          <span>每月快報</span>
+        </button>
+        <button type="button" data-tab="events" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 shrink-0">
+          <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          <span>活動報名</span>
+        </button>
+        <button type="button" data-tab="products" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 shrink-0">
+          <i data-lucide="briefcase" class="w-4 h-4"></i>
+          <span>主力商品</span>
+        </button>
+        <button type="button" data-tab="competition" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 shrink-0">
+          <i data-lucide="trophy" class="w-4 h-4"></i>
+          <span>競賽排行</span>
+        </button>
+        <button type="button" data-tab="manpower" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 shrink-0">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>人力追蹤</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Urgent Compliance / Discontinuation Banner -->
+  <div id="urgent-banner" class="bg-gradient-to-r from-rose-600 to-orange-500 text-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2 py-0.5 rounded bg-white/20 font-semibold shrink-0">停售倒數</span>
+        <p class="truncate">「安心守護醫療實支附約（甲型）」將於 <strong>12/25 17:00</strong> 停止受理新契約，請同仁提前完成核保照會。</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-banner-detail" type="button" class="underline font-medium hover:text-rose-100">查看詳情</button>
+        <button id="btn-close-banner" type="button" aria-label="關閉公告" class="p-1 rounded hover:bg-white/20">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+    <!-- Persistent Top KPI Strip -->
+    <section aria-label="通訊處關鍵指標" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+          <span>本月累計 FYC</span>
+          <i data-lucide="trending-up" class="w-4 h-4 text-blue-600"></i>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="kpi-fyc" class="text-xl sm:text-2xl font-bold text-slate-900">0</span>
+          <span class="text-xs text-slate-500">萬元</span>
+        </div>
+        <div class="mt-2 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+          <div id="kpi-fyc-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <p id="kpi-fyc-sub" class="text-xs text-slate-500 mt-1">目標 300 萬</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+          <span>本月活動報名</span>
+          <i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="kpi-events" class="text-xl sm:text-2xl font-bold text-slate-900">0</span>
+          <span class="text-xs text-slate-500">場已報名</span>
+        </div>
+        <p id="kpi-events-sub" class="text-xs text-emerald-700 mt-2 font-medium">近期共 4 場開放中</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+          <span>在職人力 / 實動率</span>
+          <i data-lucide="users" class="w-4 h-4 text-indigo-600"></i>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="kpi-headcount" class="text-xl sm:text-2xl font-bold text-slate-900">42</span>
+          <span class="text-xs text-slate-500">人</span>
+          <span id="kpi-active-rate" class="ml-auto text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">76%</span>
+        </div>
+        <p id="kpi-manpower-sub" class="text-xs text-slate-500 mt-2">增員追蹤名單 0 位</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+          <span>12月競賽倒數</span>
+          <i data-lucide="award" class="w-4 h-4 text-amber-500"></i>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span class="text-xl sm:text-2xl font-bold text-slate-900">25</span>
+          <span class="text-xs text-slate-500">天結算</span>
+        </div>
+        <p class="text-xs text-amber-700 mt-2 font-medium">年終衝刺加碼 1.2 倍計分</p>
+      </div>
+    </section>
+
+    <!-- TAB 1: 每月快報 (Bulletin & Incentives) -->
+    <section id="panel-bulletin" class="tab-panel fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">每月獎勵布達與快報</h2>
+          <p class="text-xs sm:text-sm text-slate-500">掌握本月競賽獎勵、行政公告、法遵提醒與早會重點</p>
+        </div>
+        <button id="btn-new-bulletin" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium transition shrink-0">
+          <i data-lucide="file-plus" class="w-4 h-4"></i>
+          <span>發布新快報</span>
+        </button>
+      </div>
+
+      <!-- Filter Chips -->
+      <div id="bulletin-filters" class="flex flex-wrap gap-2">
+        <button type="button" data-filter="all" class="filter-chip px-3 py-1.5 rounded-full text-xs font-medium bg-blue-600 text-white">全部快報</button>
+        <button type="button" data-filter="獎勵布達" class="filter-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">獎勵布達</button>
+        <button type="button" data-filter="法遵停售" class="filter-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">法遵停售</button>
+        <button type="button" data-filter="榮譽快報" class="filter-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">榮譽快報</button>
+        <button type="button" data-filter="行政公告" class="filter-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">行政公告</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Bulletin List -->
+        <div id="bulletin-list" class="lg:col-span-2 space-y-3"></div>
+
+        <!-- Sidebar: Quick Tools & Weekly Schedule -->
+        <aside class="space-y-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-3">
+              <i data-lucide="clock" class="w-4 h-4 text-blue-600"></i>
+              <span>本週早會與重要排程</span>
+            </h3>
+            <ul class="space-y-2.5 text-xs">
+              <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50">
+                <span class="font-bold text-blue-700 shrink-0">12/08 (二)</span>
+                <div>
+                  <p class="font-semibold text-slate-800">08:45 醫療實支停售前衝刺實戰</p>
+                  <p class="text-slate-500">主講：處經理・A會議室</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50">
+                <span class="font-bold text-emerald-700 shrink-0">12/10 (四)</span>
+                <div>
+                  <p class="font-semibold text-slate-800">14:00 職涯探索創說會 (OPP)</p>
+                  <p class="text-slate-500">可於「活動報名」分頁預約座位</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50">
+                <span class="font-bold text-amber-700 shrink-0">12/12 (六)</span>
+                <div>
+                  <p class="font-semibold text-slate-800">09:30 退休資產配置客戶產說會</p>
+                  <p class="text-slate-500">板橋區多功能廳・名額有限</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-3">
+              <i data-lucide="folder-open" class="w-4 h-4 text-indigo-600"></i>
+              <span>常用表單與行政窗口</span>
+            </h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button type="button" data-quick-toast="已開啟「契約變更與理賠表單」示範連結（正式版可接 Google 雲端資料夾）" class="quick-tool-btn p-2.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 text-left transition">
+                <p class="font-semibold text-slate-800">理賠/變更表單</p>
+                <p class="text-slate-500 mt-0.5">雲端下載區</p>
+              </button>
+              <button type="button" data-quick-toast="已開啟「核保照會範例庫」示範連結（正式版可接 Google 文件）" class="quick-tool-btn p-2.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 text-left transition">
+                <p class="font-semibold text-slate-800">核保照會範例</p>
+                <p class="text-slate-500 mt-0.5">常見件懶人包</p>
+              </button>
+              <button type="button" data-quick-toast="已開啟「會議室預約表」示範連結（正式版可接 Google 日曆）" class="quick-tool-btn p-2.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 text-left transition">
+                <p class="font-semibold text-slate-800">會議室預約</p>
+                <p class="text-slate-500 mt-0.5">洽談室登記</p>
+              </button>
+              <button type="button" data-quick-toast="行政值班窗口：內勤分機 #201（林小姐）、IT 報修 #208" class="quick-tool-btn p-2.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 text-left transition">
+                <p class="font-semibold text-slate-800">行政聯絡窗口</p>
+                <p class="text-slate-500 mt-0.5">分機與值班表</p>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: 活動報名 (Events) -->
+    <section id="panel-events" class="tab-panel hidden fade-in space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">通訊處活動報名專區</h2>
+          <p class="text-xs sm:text-sm text-slate-500">早會培訓、創說會 (OPP)、客戶產說會即時名額查詢與一鍵報名</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="my-events-badge" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>我已報名 0 場活動</span>
+          </div>
+          <button id="btn-add-event" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium transition shrink-0">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+            <span>新增活動／海報</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="event-filters" class="flex flex-wrap gap-2">
+        <button type="button" data-filter="all" class="event-filter-chip px-3 py-1.5 rounded-full text-xs font-medium bg-blue-600 text-white">全部活動</button>
+        <button type="button" data-filter="早會培訓" class="event-filter-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">早會培訓</button>
+        <button type="button" data-filter="增員創說會" class="event-filter-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">增員創說會</button>
+        <button type="button" data-filter="客戶產說會" class="event-filter-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">客戶產說會</button>
+        <button type="button" data-filter="團隊聯誼" class="event-filter-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">團隊聯誼</button>
+      </div>
+
+      <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 3: 主力商品 (Products) -->
+    <section id="panel-products" class="tab-panel hidden fade-in space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">本月主力商品資訊庫</h2>
+          <p class="text-xs sm:text-sm text-slate-500">快速查閱商品亮點、目標客群、投保規則與內部建議話術（僅供內部參考）</p>
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+          <div class="relative w-full sm:w-56">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="product-search" type="text" placeholder="搜尋商品名稱或關鍵字..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <button id="btn-add-product" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium transition shrink-0">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+            <span>新增商品 DM</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="product-filters" class="flex flex-wrap gap-2">
+        <button type="button" data-filter="all" class="product-filter-chip px-3 py-1.5 rounded-full text-xs font-medium bg-blue-600 text-white">全部類別</button>
+        <button type="button" data-filter="醫療實支" class="product-filter-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">醫療實支</button>
+        <button type="button" data-filter="美元利變" class="product-filter-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">美元利變</button>
+        <button type="button" data-filter="重大傷病" class="product-filter-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">重大傷病</button>
+        <button type="button" data-filter="長照退休" class="product-filter-chip px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">長照退休</button>
+      </div>
+
+      <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 4: 競賽排行 (Competition Leaderboard) -->
+    <section id="panel-competition" class="tab-panel hidden fade-in space-y-6">
+      <!-- Sub-tabs: 半年競賽 (高峰/新高峰) vs 每月競賽 -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-2 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-comp-mode="semiannual" class="comp-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white shadow-xs transition">
+            半年競賽（高峰／新高峰 Excel 看板）
+          </button>
+          <button type="button" data-comp-mode="monthly" class="comp-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+            每月競賽排行與業績登記
+          </button>
+        </div>
+        <span class="hidden md:inline text-xs text-slate-400 px-2">支援直接匯入公司《高峰／新高峰》Excel 報表自動解析</span>
+      </div>
+
+      <!-- SUB-VIEW A: 半年競賽 (高峰 / 新高峰) Excel Parser & Dashboard -->
+      <div id="comp-view-semiannual" class="space-y-5">
+        <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="peak-season-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-slate-900">下半年・新高峰</span>
+                <span id="peak-source-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/15 text-blue-100">示範報表格式（可直接上傳活頁簿6.xlsx）</span>
+              </div>
+              <h2 id="peak-title" class="text-lg sm:text-xl font-bold">大安一處｜新高峰半年競賽進度快報</h2>
+              <p id="peak-period" class="text-xs sm:text-sm text-blue-200">受理繳費業績（7/2～12/3）＋不定期增額（核保）｜本快報僅供參考，正式名單以競賽結束公布為準</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <label for="peak-excel-input" class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs sm:text-sm font-bold shadow-sm transition">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                <span>上傳更新 Excel 檔</span>
+              </label>
+              <input id="peak-excel-input" type="file" accept=".xlsx,.xls" class="hidden" />
+              <button id="btn-peak-full-modal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium transition">
+                <i data-lucide="table-2" class="w-4 h-4"></i>
+                <span>網頁看完整資料</span>
+              </button>
+              <button id="btn-peak-download" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium transition">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>下載 Excel</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary Stats Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/15">
+            <div>
+              <p class="text-xs text-blue-200">報表總人數</p>
+              <p class="text-xl font-extrabold mt-0.5"><span id="peak-stat-total">0</span> <span class="text-xs font-normal text-blue-200">人</span></p>
+            </div>
+            <div>
+              <p class="text-xs text-blue-200">已完成競賽資格</p>
+              <p class="text-xl font-extrabold text-emerald-300 mt-0.5"><span id="peak-stat-qualified">0</span> <span class="text-xs font-normal text-blue-200">人</span></p>
+            </div>
+            <div>
+              <p class="text-xs text-blue-200">達門檻衝刺名單</p>
+              <p class="text-xl font-extrabold text-amber-300 mt-0.5"><span id="peak-stat-near">0</span> <span class="text-xs font-normal text-blue-200">人</span></p>
+            </div>
+            <div>
+              <p class="text-xs text-blue-200">M助 / 出團獎助</p>
+              <p class="text-xl font-extrabold text-sky-300 mt-0.5"><span id="peak-stat-awards">0 / 0</span> <span class="text-xs font-normal text-blue-200">人</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Qualified Leaderboard -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="crown" class="w-4 h-4 text-amber-500"></i>
+                <span>已完成競賽資格人員排名</span>
+              </h3>
+              <p class="text-xs text-slate-500">依總加權保費（含 ESG 加成）由高至低排序，含加權達標與實收達標同仁</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="peak-qual-group-filter" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-slate-700">
+                <option value="all">全部競賽組別</option>
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 text-xs">
+                  <th class="pb-2.5 font-medium">排名</th>
+                  <th class="pb-2.5 font-medium">組名</th>
+                  <th class="pb-2.5 font-medium">姓名</th>
+                  <th class="pb-2.5 font-medium">組別</th>
+                  <th class="pb-2.5 font-medium">達標等級</th>
+                  <th class="pb-2.5 font-medium text-right">加權保費(含ESG)</th>
+                  <th class="pb-2.5 font-medium text-right">實收保費</th>
+                  <th class="pb-2.5 font-medium text-center">達標方式</th>
+                </tr>
+              </thead>
+              <tbody id="peak-qualified-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Near-Qualification Sprint List -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="flame" class="w-4 h-4 text-rose-500"></i>
+                <span>準達標衝刺名單（差額在一定進度內）</span>
+              </h3>
+              <p class="text-xs text-slate-500">自動篩選尚未達標但進度接近的同仁，清楚標註「加權缺額」與「實收缺額」</p>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+              <span class="text-xs font-semibold text-slate-700 shrink-0">進度門檻：≥ <span id="peak-threshold-label" class="text-blue-700">70</span>%</span>
+              <input id="peak-threshold-range" type="range" min="40" max="90" step="5" value="70" class="w-24 sm:w-32 accent-blue-600" />
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 text-xs">
+                  <th class="pb-2.5 font-medium">組名</th>
+                  <th class="pb-2.5 font-medium">姓名</th>
+                  <th class="pb-2.5 font-medium">組別</th>
+                  <th class="pb-2.5 font-medium">目前進度</th>
+                  <th class="pb-2.5 font-medium text-right">加權達成率</th>
+                  <th class="pb-2.5 font-medium text-right">尚缺加權</th>
+                  <th class="pb-2.5 font-medium text-right">實收達成率</th>
+                  <th class="pb-2.5 font-medium text-right">尚缺實收</th>
+                </tr>
+              </thead>
+              <tbody id="peak-near-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: 每月競賽排行與業績登記 -->
+      <div id="comp-view-monthly" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 id="comp-title-heading" class="text-lg font-bold text-slate-900">12月年終衝刺競賽排行與業績登記</h2>
+          <p class="text-xs sm:text-sm text-slate-500">支援查看競賽海報、切換或刪除舊競賽、上線新競賽與即時業績排名</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btn-new-comp" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium transition">
+            <i data-lucide="flag" class="w-4 h-4"></i>
+            <span>上線新競賽</span>
+          </button>
+          <button id="btn-comp-add" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>登記競賽業績</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Competition Switcher & Poster Showcase -->
+      <div id="comp-switcher" class="flex flex-wrap items-center gap-2"></div>
+      <div id="comp-poster-card" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm"></div>
+
+      <!-- Top 3 Podium -->
+      <div id="podium-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+
+      <!-- Chart + Filterable Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">各組 FYC 達成進度（萬元）</h3>
+          <p class="text-xs text-slate-500 mb-4">依登記業績即時統計</p>
+          <div class="relative h-64">
+            <canvas id="team-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-sm font-bold text-slate-900">個人排行榜</h3>
+            <div id="team-filters" class="flex flex-wrap gap-1.5">
+              <button type="button" data-team="all" class="team-filter-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-600 text-white">全體</button>
+              <button type="button" data-team="菁英組" class="team-filter-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">菁英組</button>
+              <button type="button" data-team="飛鷹組" class="team-filter-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">飛鷹組</button>
+              <button type="button" data-team="新銳組" class="team-filter-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">新銳組</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 text-xs">
+                  <th class="pb-2.5 font-medium">名次</th>
+                  <th class="pb-2.5 font-medium">同仁</th>
+                  <th class="pb-2.5 font-medium">組別</th>
+                  <th class="pb-2.5 font-medium text-right">件數</th>
+                  <th class="pb-2.5 font-medium text-right">FYP(萬)</th>
+                  <th class="pb-2.5 font-medium text-right">FYC(萬)</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 人力追蹤 (Manpower Tracking) -->
+    <section id="panel-manpower" class="tab-panel hidden fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">人力報表與增員漏斗追蹤</h2>
+          <p class="text-xs sm:text-sm text-slate-500">追蹤準增員對象進度、考照狀態與報聘階段，支援一鍵推進狀態</p>
+        </div>
+        <button id="btn-add-recruit" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium shadow-sm transition shrink-0">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span>新增準增員名單</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <!-- Funnel Chart -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">本月增員進度分佈</h3>
+          <p class="text-xs text-slate-500 mb-4">推進階段後圖表會同步更新</p>
+          <div class="relative h-64">
+            <canvas id="manpower-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Recruit Pipeline Table -->
+        <div class="lg:col-span-3 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-sm font-bold text-slate-900">增員與考照追蹤名單</h3>
+            <select id="stage-filter" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">全部階段</option>
+              <option value="初步接觸">初步接觸</option>
+              <option value="參加創說會">參加創說會</option>
+              <option value="準備考照">準備考照</option>
+              <option value="已登錄報聘">已登錄報聘</option>
+            </select>
+          </div>
+          <div id="recruit-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>大安一處內部資訊網原型｜僅限受邀同仁登入檢視，請勿對外轉傳內部業績與個資。</p>
+      <p>正式上線可串接 Google 試算表與 Google 表單實現 0 元自動同步</p>
+    </div>
+  </footer>
+
+  <!-- Reusable Modal -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div id="modal-card" class="bg-white rounded-2xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 fade-in">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <h3 id="modal-title" class="text-base sm:text-lg font-bold text-slate-900">標題</h3>
+        <button id="modal-close" type="button" aria-label="關閉視窗" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-slate-600"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs sm:text-sm shadow-lg">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- Hidden file input for quick poster image replacement -->
+  <input id="poster-file-input" type="file" accept="image/*" class="hidden" />
+
+  <script>
+    const STORAGE_KEY = 'branch_portal_daan_v2';
+    const STAGES = ['初步接觸', '參加創說會', '準備考照', '已登錄報聘'];
+
+    const DEFAULT_STATE = {
+      bulletins: [
+        {
+          id: 'b1',
+          category: '獎勵布達',
+          date: '2026-12-05',
+          pinned: true,
+          title: '12月年終衝刺加碼獎勵辦法正式公告',
+          summary: '個人單月 FYC 達 15 萬加贈旅遊補助 3,000 元；全通訊處達 300 萬加碼全體慶功晚宴！',
+          detail: '適用期間：2026/12/01 至 2026/12/31 核保承保件。\n1. 個人衝刺獎：FYC 達 15 萬贈 3,000 元、達 30 萬贈 8,000 元。\n2. 新人破蛋獎：登錄未滿 6 個月同仁，本月實動達 2 件即可獲贈星巴克禮券組。\n3. 團體達標獎：通訊處總 FYC 突破 300 萬，全體同仁免費參加 1 月尾牙慶功宴。'
+        },
+        {
+          id: 'b2',
+          category: '法遵停售',
+          date: '2026-12-04',
+          pinned: true,
+          title: '【重要】安心守護醫療實支附約（甲型）12/25 停售通知',
+          summary: '最後送件截止日為 12/25 17:00，電子要保書須於當日完成簽署與刷卡授權。',
+          detail: '總公司最新公告：配合商品改版作業，「安心守護醫療實支附約（甲型）」將於 2026/12/25 17:00 停止受理新契約。\n提醒事項：\n- 體檢件請務必於 12/18 前完成體檢報告回傳。\n- 招攬過程請遵循法遵規範，切勿以「不實停售恐慌話術」對外公開發文。'
+        },
+        {
+          id: 'b3',
+          category: '榮譽快報',
+          date: '2026-12-03',
+          pinned: false,
+          title: '賀！飛鷹組林雅婷襄理榮登 11 月區部 FYC 第一名',
+          summary: '單月締造 42.5 萬 FYC、成交 11 件，並成功推薦 1 位新人完成登錄！',
+          detail: '恭喜林雅婷襄理於 11 月表現亮眼，將於下週二早會分享「高資產客戶美元保單與醫療保障雙軌切入」實戰經驗，歡迎同仁踴躍參加。'
+        },
+        {
+          id: 'b4',
+          category: '行政公告',
+          date: '2026-12-01',
+          pinned: false,
+          title: '12 月教育訓練點名與會議室預約新規',
+          summary: '本月起洽談室請提前 1 天於入口網或找內勤登記，早會採 QR Code 簽到。',
+          detail: '為避免客戶來訪時無洽談空間，A/B 兩間洽談室請優先透過行政窗口預約。每週二、四早會於 08:45 準時開始，08:50 截止簽到。'
+        }
+      ],
+      events: [
+        {
+          id: 'e1',
+          category: '早會培訓',
+          title: '停售前醫療實支＋重大傷病組合實戰演練',
+          date: '2026-12-08 (二)',
+          time: '08:45 - 10:15',
+          location: '通訊處 A 大會議室',
+          speaker: '處經理 / 資深講師',
+          capacity: 40,
+          registered: 31,
+          joined: true
+        },
+        {
+          id: 'e2',
+          category: '增員創說會',
+          title: '2027 職涯升級計畫｜金融保險業創業說明會 (OPP)',
+          date: '2026-12-10 (四)',
+          time: '14:00 - 16:00',
+          location: '通訊處多功能廳',
+          speaker: '區部經理與菁英主管群',
+          capacity: 30,
+          registered: 22,
+          joined: false
+        },
+        {
+          id: 'e3',
+          category: '客戶產說會',
+          title: '樂活退休與資產傳承講座（可邀約準保戶）',
+          date: '2026-12-12 (六)',
+          time: '09:30 - 11:30',
+          location: '板橋區文化中心會議廳',
+          speaker: '特聘稅務規劃顧問',
+          capacity: 50,
+          registered: 44,
+          joined: false
+        },
+        {
+          id: 'e4',
+          category: '團隊聯誼',
+          title: '大安一處 12 月慶生會暨聖誕交換禮物派對',
+          date: '2026-12-23 (三)',
+          time: '17:30 - 19:30',
+          location: '通訊處交誼區',
+          speaker: '福委會主辦',
+          capacity: 45,
+          registered: 28,
+          joined: true
+        }
+      ],
+      products: [
+        {
+          id: 'p1',
+          category: '醫療實支',
+          name: '安心守護醫療實支附約（甲型）',
+          tag: '12/25 停售倒數',
+          tagType: 'danger',
+          highlight: '門診手術與住院雜費額度高，雜費最高 30 萬，涵蓋達文西等自費醫材。',
+          target: '25～45 歲上班族、既有保單無實支或額度不足者',
+          fycNote: '主約搭配彈性高，核保件數主力',
+          script: '「現在住院天數越來越短，但自費耗材與微創手術費用動輒十幾萬。這張附約正好補齊健保不給付的雜費缺口，而且本月 25 號後就停售改版，建議趁現在把醫療防護網檢視一次。」'
+        },
+        {
+          id: 'p2',
+          category: '美元利變',
+          name: '美利豐收美元利率變動型終身壽險（6年期）',
+          tag: '本月主推',
+          tagType: 'primary',
+          highlight: '宣告利率具市場競爭力，兼顧高槓桿身故保障與中長期美元資產累積。',
+          target: '企業主、有美元定存或退休傳承規劃族群',
+          fycNote: '大額件主力，FYC 貢獻度高',
+          script: '「如果手邊有美元資金暫時沒有短期動用需求，透過 6 年期美元利變保單可以鎖定長期複利增值，同時保有壽險傳承與指定受益人的彈性。」'
+        },
+        {
+          id: 'p3',
+          category: '重大傷病',
+          name: '守護卡安心一次給付重大傷病終身險',
+          tag: '健保卡理賠',
+          tagType: 'info',
+          highlight: '依全民健保重大傷病證明一次性理賠，涵蓋癌症、洗腎等超過 300 項疾病。',
+          target: '家庭經濟支柱、年輕族群第一張保障',
+          fycNote: '理賠認定明確，客戶接受度高',
+          script: '「重大傷病險最單純的地方，就是只要拿到健保署核發的重大傷病證明就整筆理賠，不用等療程結束，這筆錢可以立刻拿來支付標靶藥物或補貼請假休養的收入中斷。」'
+        },
+        {
+          id: 'p4',
+          category: '長照退休',
+          name: '悠活長照分期給付終身保險',
+          tag: '高齡趨勢',
+          tagType: 'success',
+          highlight: '符合生理功能或認知障礙即啟動每月生活扶助金，最高給付 16 年，減輕家人照護壓力。',
+          target: '40～60 歲三明治世代、頂客族與單身族群',
+          fycNote: '搭配退休健檢切入效果佳',
+          script: '「台灣已經邁入超高齡社會，長照平均花費每月 4 到 6 萬元。提早替自己準備一份長照現金流，是對自己未來尊嚴與家人最大的體貼。」'
+        }
+      ],
+      activeCompetitionId: 'c1',
+      competitions: [
+        {
+          id: 'c1',
+          name: '2026年12月 年終衝刺巔峰競賽',
+          period: '2026/12/01 - 2026/12/31',
+          status: '進行中',
+          rewardNote: '個人 FYC 達 15 萬贈旅遊金 3,000 元；通訊處破 300 萬加碼全體慶功尾牙！',
+          fycTarget: 300,
+          posterColors: ['#1e3a8a', '#2563eb', '#f59e0b'],
+          poster: '',
+          leaderboard: [
+            { id: 'r1', name: '林雅婷', team: '飛鷹組', cases: 9, fyp: 168.0, fyc: 38.5 },
+            { id: 'r2', name: '陳冠宇', team: '菁英組', cases: 7, fyp: 145.0, fyc: 32.0 },
+            { id: 'r3', name: '張家豪', team: '菁英組', cases: 8, fyp: 120.5, fyc: 27.4 },
+            { id: 'r4', name: '王怡君', team: '飛鷹組', cases: 6, fyp: 98.0, fyc: 21.8 },
+            { id: 'r5', name: '黃柏翰', team: '新銳組', cases: 7, fyp: 86.0, fyc: 19.2 },
+            { id: 'r6', name: '劉佳穎', team: '新銳組', cases: 5, fyp: 74.0, fyc: 16.5 },
+            { id: 'r7', name: '吳宗憲', team: '飛鷹組', cases: 4, fyp: 62.0, fyc: 13.8 }
+          ]
+        },
+        {
+          id: 'c0',
+          name: '2026年11月 秋季感恩榮譽盃',
+          period: '2026/11/01 - 2026/11/30',
+          status: '已結束',
+          rewardNote: '已結算完成（全處總達成率 112%），可隨時點擊「下架／刪除此競賽」歸檔清除。',
+          fycTarget: 260,
+          posterColors: ['#334155', '#475569', '#94a3b8'],
+          poster: '',
+          leaderboard: [
+            { id: 'o1', name: '林雅婷', team: '飛鷹組', cases: 11, fyp: 192.0, fyc: 42.5 },
+            { id: 'o2', name: '張家豪', team: '菁英組', cases: 9, fyp: 155.0, fyc: 35.2 },
+            { id: 'o3', name: '王怡君', team: '飛鷹組', cases: 8, fyp: 134.0, fyc: 29.8 },
+            { id: 'o4', name: '陳冠宇', team: '菁英組', cases: 7, fyp: 118.0, fyc: 26.4 }
+          ]
+        }
+      ],
+      recruits: [
+        { id: 'm1', name: '周先生', referrer: '林雅婷', background: '科技業業務 4 年', stage: '準備考照', note: '已報名 12/15 人身壽險測驗，模擬考 82 分' },
+        { id: 'm2', name: '鄭小姐', referrer: '陳冠宇', background: '銀行理專 3 年', stage: '已登錄報聘', note: '已完成登錄，預計 12/14 正式報到參訓' },
+        { id: 'm3', name: '許先生', referrer: '張家豪', background: '房仲轉職評估', stage: '參加創說會', note: '已預約 12/10 下午 OPP 創說會' },
+        { id: 'm4', name: '蔡小姐', referrer: '王怡君', background: '餐飲管理幹部', stage: '初步接觸', note: '對時間彈性與進修制度有興趣，約下週咖啡聊' },
+        { id: 'm5', name: '郭先生', referrer: '黃柏翰', background: '應屆商管畢業生', stage: '準備考照', note: '參加本週早會旁聽，積極刷題中' }
+      ],
+      baseHeadcount: 42,
+      activeRate: 76,
+      fycTarget: 300
+    };
+
+    function makePosterSvg(badge, title, subtitle, c1, c2, accent) {
+      const safe = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const shortTitle = title.length > 18 ? title.slice(0, 18) + '…' : title;
+      const shortSub = subtitle.length > 30 ? subtitle.slice(0, 30) + '…' : subtitle;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="100%" stop-color="${c2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="640" height="320" fill="url(#g)"/>
+        <circle cx="560" cy="60" r="130" fill="${accent}" opacity="0.18"/>
+        <circle cx="590" cy="280" r="95" fill="#ffffff" opacity="0.1"/>
+        <rect x="36" y="34" width="142" height="32" rx="16" fill="#ffffff" opacity="0.22"/>
+        <text x="107" y="55" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="14" font-weight="700">${safe(badge)}</text>
+        <text x="604" y="54" text-anchor="end" fill="#ffffff" opacity="0.8" font-family="sans-serif" font-size="13" font-weight="600">大安一處</text>
+        <text x="36" y="148" fill="#ffffff" font-family="sans-serif" font-size="30" font-weight="800">${safe(shortTitle)}</text>
+        <text x="36" y="194" fill="#ffffff" opacity="0.9" font-family="sans-serif" font-size="17" font-weight="500">${safe(shortSub)}</text>
+        <rect x="36" y="246" width="160" height="38" rx="10" fill="${accent}"/>
+        <text x="116" y="270" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-size="14" font-weight="800">點擊放大看完整海報</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function getEventPoster(e) {
+      if (e.poster) return e.poster;
+      const palettes = {
+        '早會培訓': ['#1e40af', '#3b82f6', '#fde047'],
+        '增員創說會': ['#312e81', '#6366f1', '#6ee7b7'],
+        '客戶產說會': ['#065f46', '#10b981', '#fef08a'],
+        '團隊聯誼': ['#9a3412', '#f97316', '#fde68a']
+      };
+      const p = palettes[e.category] || ['#1e3a8a', '#2563eb', '#fbbf24'];
+      return makePosterSvg(e.category, e.title, `${e.date}｜${e.location}`, p[0], p[1], p[2]);
+    }
+
+    function getProductPoster(prod) {
+      if (prod.poster) return prod.poster;
+      const palettes = {
+        '醫療實支': ['#9f1239', '#e11d48', '#fde047'],
+        '美元利變': ['#1e3a8a', '#0284c7', '#fbbf24'],
+        '重大傷病': ['#3730a3', '#4f46e5', '#a5f3fc'],
+        '長照退休': ['#065f46', '#059669', '#fde68a']
+      };
+      const p = palettes[prod.category] || ['#0f172a', '#334155', '#38bdf8'];
+      return makePosterSvg(`${prod.category}・${prod.tag}`, prod.name, prod.fycNote, p[0], p[1], p[2]);
+    }
+
+    function getCompPoster(comp) {
+      if (comp.poster) return comp.poster;
+      const p = comp.posterColors || ['#1e3a8a', '#2563eb', '#f59e0b'];
+      return makePosterSvg(`競賽海報・${comp.status}`, comp.name, `${comp.period}｜目標 ${comp.fycTarget} 萬 FYC`, p[0], p[1], p[2]);
+    }
+
+    function getActiveComp() {
+      if (!state.competitions || !state.competitions.length) return null;
+      return state.competitions.find(c => c.id === state.activeCompetitionId) || state.competitions[0];
+    }
+
+    let pendingPosterTarget = null;
+    function triggerPosterUpload(type, id) {
+      pendingPosterTarget = { type, id };
+      const input = document.getElementById('poster-file-input');
+      input.value = '';
+      input.click();
+    }
+
+    function openPosterLightbox(title, imgSrc, type, id) {
+      openModal(title + '｜海報預覽', `
+        <div class="space-y-4">
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+            <img src="${imgSrc}" alt="${escapeHtml(title)}" class="w-full h-auto max-h-[60vh] object-contain mx-auto" />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span>可直接上傳單位設計好的 JPG / PNG 海報覆蓋此圖</span>
+            <button type="button" id="lightbox-replace-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>上傳更換海報圖片</span>
+            </button>
+          </div>
+        </div>
+      `);
+      document.getElementById('lightbox-replace-btn').addEventListener('click', () => {
+        closeModal();
+        triggerPosterUpload(type, id);
+      });
+    }
+
+    function loadState() {
+      if (typeof google === 'undefined' || !google.script) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function isGasEnv() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    let gasSyncTimer = null;
+    function saveState() {
+      if (!isGasEnv()) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+      if (isGasEnv()) {
+        clearTimeout(gasSyncTimer);
+        gasSyncTimer = setTimeout(() => {
+          google.script.run
+            .withFailureHandler(() => showToast('同步至 Google 試算表失敗，請稍後再試'))
+            .saveAllPortalData(state);
+        }, 300);
+      }
+    }
+
+    let state = loadState();
+    let currentTab = 'bulletin';
+    let bulletinFilter = 'all';
+    let eventFilter = 'all';
+    let productFilter = 'all';
+    let productQuery = '';
+    let teamFilter = 'all';
+    let stageFilter = 'all';
+    let teamChart = null;
+    let manpowerChart = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function openModal(title, htmlContent) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('已複製銷售重點話術到剪貼簿！');
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製銷售重點話術到剪貼簿！');
+      } catch (e) {
+        showToast('請手動選取複製話術內容');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateKPIs() {
+      const activeComp = getActiveComp();
+      const board = activeComp ? activeComp.leaderboard : [];
+      const target = activeComp ? (activeComp.fycTarget || 300) : 300;
+      const totalFyc = board.reduce((sum, r) => sum + Number(r.fyc || 0), 0);
+      const pct = target > 0 ? Math.min(100, Math.round((totalFyc / target) * 100)) : 0;
+      document.getElementById('kpi-fyc').textContent = totalFyc.toFixed(1);
+      document.getElementById('kpi-fyc-bar').style.width = pct + '%';
+      document.getElementById('kpi-fyc-sub').textContent = `達成率 ${pct}%（目標 ${target} 萬）`;
+
+      const joinedCount = state.events.filter(e => e.joined).length;
+      document.getElementById('kpi-events').textContent = joinedCount;
+      document.getElementById('kpi-events-sub').textContent = `本月共 ${state.events.length} 場活動開放中`;
+      document.getElementById('my-events-badge').innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>我已報名 ${joinedCount} 場活動</span>`;
+
+      const hiredCount = state.recruits.filter(r => r.stage === '已登錄報聘').length;
+      document.getElementById('kpi-headcount').textContent = state.baseHeadcount + hiredCount - 1;
+      document.getElementById('kpi-active-rate').textContent = state.activeRate + '%';
+      document.getElementById('kpi-manpower-sub').textContent = `增員追蹤名單 ${state.recruits.length} 位（已報聘 ${hiredCount} 位）`;
+    }
+
+    function badgeClass(cat) {
+      const map = {
+        '獎勵布達': 'bg-amber-100 text-amber-800',
+        '法遵停售': 'bg-rose-100 text-rose-800',
+        '榮譽快報': 'bg-blue-100 text-blue-800',
+        '行政公告': 'bg-slate-100 text-slate-700',
+        '早會培訓': 'bg-blue-100 text-blue-800',
+        '增員創說會': 'bg-indigo-100 text-indigo-800',
+        '客戶產說會': 'bg-emerald-100 text-emerald-800',
+        '團隊聯誼': 'bg-amber-100 text-amber-800'
+      };
+      return map[cat] || 'bg-slate-100 text-slate-700';
+    }
+
+    function renderBulletins() {
+      const container = document.getElementById('bulletin-list');
+      const items = state.bulletins.filter(b => bulletinFilter === 'all' || b.category === bulletinFilter);
+      if (!items.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 border border-slate-200 text-sm">此分類目前沒有快報公告</div>`;
+        return;
+      }
+      container.innerHTML = items.map(b => `
+        <article class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm card-hover">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass(b.category)}">${escapeHtml(b.category)}</span>
+              ${b.pinned ? '<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-600">置頂</span>' : ''}
+            </div>
+            <span class="text-xs text-slate-400">${escapeHtml(b.date)}</span>
+          </div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-1.5">${escapeHtml(b.title)}</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">${escapeHtml(b.summary)}</p>
+          <button type="button" data-bulletin-id="${b.id}" class="btn-view-bulletin inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800">
+            <span>閱讀完整辦法與細節</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </article>
+      `).join('');
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    function renderEvents() {
+      const container = document.getElementById('events-grid');
+      const items = state.events.filter(e => eventFilter === 'all' || e.category === eventFilter);
+      if (!items.length) {
+        container.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl p-8 text-center text-slate-400 border border-slate-200 text-sm">此分類目前沒有進行中的活動</div>`;
+        return;
+      }
+      container.innerHTML = items.map(e => {
+        const remain = Math.max(0, e.capacity - e.registered);
+        const pct = Math.min(100, Math.round((e.registered / e.capacity) * 100));
+        const posterUrl = getEventPoster(e);
+        return `
+          <div class="bg-white rounded-2xl overflow-hidden border ${e.joined ? 'border-emerald-300 ring-1 ring-emerald-100' : 'border-slate-200/80'} shadow-sm card-hover flex flex-col justify-between">
+            <div>
+              <div class="relative group cursor-pointer bg-slate-100 aspect-[2/1] overflow-hidden">
+                <img src="${posterUrl}" alt="${escapeHtml(e.title)}海報" data-preview-type="event" data-preview-id="${e.id}" class="btn-preview-poster w-full h-full object-cover group-hover:scale-[1.02] transition duration-300" />
+                <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                  <button type="button" data-upload-type="event" data-upload-id="${e.id}" title="更換活動海報" class="btn-upload-poster px-2.5 py-1 rounded-lg bg-slate-900/75 hover:bg-slate-900 text-white text-xs font-medium backdrop-blur-xs inline-flex items-center gap-1">
+                    <i data-lucide="upload" class="w-3 h-3"></i><span>換海報</span>
+                  </button>
+                  <button type="button" data-delete-event="${e.id}" title="下架此活動" class="btn-delete-event p-1.5 rounded-lg bg-slate-900/75 hover:bg-rose-600 text-white backdrop-blur-xs transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="p-5 pb-0">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass(e.category)}">${escapeHtml(e.category)}</span>
+                  ${e.joined ? '<span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i>已報名</span>' : `<span class="text-xs text-slate-500">剩餘 ${remain} 位</span>`}
+                </div>
+                <h3 class="text-base font-bold text-slate-900 mb-2">${escapeHtml(e.title)}</h3>
+                <div class="space-y-1 text-xs text-slate-600 mb-4">
+                  <p class="flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>${escapeHtml(e.date)} ${escapeHtml(e.time)}</p>
+                  <p class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i>${escapeHtml(e.location)}</p>
+                  <p class="flex items-center gap-1.5"><i data-lucide="mic" class="w-3.5 h-3.5 text-slate-400"></i>講師／主辦：${escapeHtml(e.speaker)}</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-5 pt-0">
+              <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                <span>報名人數：${e.registered} / ${e.capacity}</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-1.5 mb-3 overflow-hidden">
+                <div class="${pct >= 85 ? 'bg-amber-500' : 'bg-blue-600'} h-1.5 rounded-full transition-all" style="width: ${pct}%"></div>
+              </div>
+              <button type="button" data-event-id="${e.id}" class="btn-toggle-event w-full py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${e.joined ? 'bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700' : 'bg-blue-600 hover:bg-blue-700 text-white'}">
+                ${e.joined ? '取消報名' : (remain > 0 ? '一鍵報名參加' : '已額滿（候補登記）')}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    function renderProducts() {
+      const container = document.getElementById('products-grid');
+      const q = productQuery.trim().toLowerCase();
+      const items = state.products.filter(p => {
+        const matchCat = productFilter === 'all' || p.category === productFilter;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.highlight.toLowerCase().includes(q) || p.target.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      if (!items.length) {
+        container.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl p-8 text-center text-slate-400 border border-slate-200 text-sm">找不到符合「${escapeHtml(productQuery)}」的主力商品</div>`;
+        return;
+      }
+      const tagColor = {
+        danger: 'bg-rose-100 text-rose-700',
+        primary: 'bg-blue-100 text-blue-700',
+        info: 'bg-indigo-100 text-indigo-700',
+        success: 'bg-emerald-100 text-emerald-700'
+      };
+      container.innerHTML = items.map(p => {
+        const posterUrl = getProductPoster(p);
+        return `
+        <div class="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm card-hover flex flex-col justify-between">
+          <div>
+            <div class="relative group cursor-pointer bg-slate-100 aspect-[2/1] overflow-hidden">
+              <img src="${posterUrl}" alt="${escapeHtml(p.name)}海報" data-preview-type="product" data-preview-id="${p.id}" class="btn-preview-poster w-full h-full object-cover group-hover:scale-[1.02] transition duration-300" />
+              <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                <button type="button" data-upload-type="product" data-upload-id="${p.id}" title="更換商品 DM 海報" class="btn-upload-poster px-2.5 py-1 rounded-lg bg-slate-900/75 hover:bg-slate-900 text-white text-xs font-medium backdrop-blur-xs inline-flex items-center gap-1">
+                  <i data-lucide="upload" class="w-3 h-3"></i><span>換海報</span>
+                </button>
+                <button type="button" data-delete-product="${p.id}" title="下架此商品" class="btn-delete-product p-1.5 rounded-lg bg-slate-900/75 hover:bg-rose-600 text-white backdrop-blur-xs transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            <div class="p-5 pb-0">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-medium text-slate-500">${escapeHtml(p.category)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${tagColor[p.tagType] || 'bg-slate-100 text-slate-700'}">${escapeHtml(p.tag)}</span>
+              </div>
+              <h3 class="text-base font-bold text-slate-900 mb-2">${escapeHtml(p.name)}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mb-3 leading-relaxed">${escapeHtml(p.highlight)}</p>
+              <div class="bg-slate-50 rounded-xl p-3 space-y-1.5 text-xs mb-4">
+                <p><span class="font-semibold text-slate-700">目標客群：</span><span class="text-slate-600">${escapeHtml(p.target)}</span></p>
+                <p><span class="font-semibold text-slate-700">業績定位：</span><span class="text-slate-600">${escapeHtml(p.fycNote)}</span></p>
+              </div>
+            </div>
+          </div>
+          <div class="p-5 pt-0 flex items-center gap-2">
+            <button type="button" data-product-id="${p.id}" class="btn-view-product flex-1 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition">
+              查看建議話術與重點
+            </button>
+            <button type="button" data-copy-script="${p.id}" class="btn-copy-script px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium transition" title="複製話術">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `;
+      }).join('');
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    function renderCompetition() {
+      const switcher = document.getElementById('comp-switcher');
+      const posterCard = document.getElementById('comp-poster-card');
+      const comp = getActiveComp();
+
+      switcher.innerHTML = state.competitions.map(c => {
+        const isActive = comp && c.id === comp.id;
+        return `
+          <button type="button" data-comp-id="${c.id}" class="btn-switch-comp inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition ${isActive ? 'bg-blue-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
+            <span>${escapeHtml(c.name)}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : (c.status === '進行中' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500')}">${escapeHtml(c.status)}</span>
+          </button>
+        `;
+      }).join('');
+
+      if (!comp) {
+        document.getElementById('comp-title-heading').textContent = '目前無進行中競賽';
+        posterCard.innerHTML = `<div class="text-center py-6 text-sm text-slate-500">目前沒有任何競賽資料，請點擊右上角「上線新競賽」建立本期競賽與海報。</div>`;
+        document.getElementById('podium-grid').innerHTML = '';
+        document.getElementById('leaderboard-body').innerHTML = '';
+        return;
+      }
+
+      document.getElementById('comp-title-heading').textContent = comp.name;
+      const compPosterUrl = getCompPoster(comp);
+      posterCard.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-5 relative group cursor-pointer rounded-xl overflow-hidden bg-slate-100 aspect-[2/1]">
+            <img src="${compPosterUrl}" alt="${escapeHtml(comp.name)}海報" data-preview-type="competition" data-preview-id="${comp.id}" class="btn-preview-poster w-full h-full object-cover group-hover:scale-[1.02] transition duration-300" />
+          </div>
+          <div class="md:col-span-7 space-y-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${comp.status === '進行中' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${escapeHtml(comp.status)}</span>
+              <span class="text-xs text-slate-500">期間：${escapeHtml(comp.period)}</span>
+              <span class="text-xs font-semibold text-blue-700">目標：${comp.fycTarget} 萬 FYC</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">${escapeHtml(comp.name)}｜競賽辦法海報</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(comp.rewardNote)}</p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" data-preview-type="competition" data-preview-id="${comp.id}" class="btn-preview-poster inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i><span>放大看海報</span>
+              </button>
+              <button type="button" data-upload-type="competition" data-upload-id="${comp.id}" class="btn-upload-poster inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>更換海報</span>
+              </button>
+              <button type="button" data-delete-comp="${comp.id}" class="btn-delete-comp inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-medium transition ml-auto">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>刪除／下架此競賽</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const sortedAll = [...comp.leaderboard].sort((a, b) => b.fyc - a.fyc);
+      const top3 = sortedAll.slice(0, 3);
+      const medals = [
+        { rank: '第 1 名', bg: 'from-amber-50 to-yellow-50 border-amber-200', badge: 'bg-amber-500 text-white' },
+        { rank: '第 2 名', bg: 'from-slate-50 to-slate-100/80 border-slate-200', badge: 'bg-slate-500 text-white' },
+        { rank: '第 3 名', bg: 'from-orange-50 to-amber-50/50 border-orange-200', badge: 'bg-orange-500 text-white' }
+      ];
+      document.getElementById('podium-grid').innerHTML = top3.length ? top3.map((r, i) => `
+        <div class="bg-gradient-to-br ${medals[i].bg} border rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${medals[i].badge}">${medals[i].rank}</span>
+            <span class="text-xs font-medium text-slate-500">${escapeHtml(r.team)}</span>
+          </div>
+          <p class="text-base font-bold text-slate-900">${escapeHtml(r.name)}</p>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span class="text-xl font-extrabold text-blue-700">${Number(r.fyc).toFixed(1)} <span class="text-xs font-normal text-slate-500">萬 FYC</span></span>
+            <span class="text-xs text-slate-600">${r.cases} 件</span>
+          </div>
+        </div>
+      `).join('') : `<div class="sm:col-span-3 bg-white rounded-2xl p-6 text-center text-slate-400 border border-slate-200 text-sm">此競賽尚無登記業績，請點「登記競賽業績」新增第一筆！</div>`;
+
+      const filtered = sortedAll.filter(r => teamFilter === 'all' || r.team === teamFilter);
+      document.getElementById('leaderboard-body').innerHTML = filtered.length ? filtered.map((r, idx) => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-2.5 font-bold ${idx < 3 ? 'text-blue-700' : 'text-slate-500'}">#${idx + 1}</td>
+          <td class="py-2.5 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+          <td class="py-2.5"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs">${escapeHtml(r.team)}</span></td>
+          <td class="py-2.5 text-right text-slate-700">${r.cases}</td>
+          <td class="py-2.5 text-right text-slate-600">${Number(r.fyp).toFixed(1)}</td>
+          <td class="py-2.5 text-right font-bold text-blue-700">${Number(r.fyc).toFixed(1)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">目前尚無業績紀錄</td></tr>`;
+
+      if (typeof lucide !== "undefined") lucide.createIcons();
+
+      // Update Team Chart
+      const teams = ['菁英組', '飛鷹組', '新銳組'];
+      const teamSums = teams.map(t =>
+        Number(comp.leaderboard.filter(r => r.team === t).reduce((s, r) => s + Number(r.fyc), 0).toFixed(1))
+      );
+      const teamTargets = [110, 110, 80];
+      const ctx = document.getElementById('team-chart');
+      if (ctx && typeof Chart !== "undefined") {
+        if (teamChart) teamChart.destroy();
+        teamChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: teams,
+            datasets: [
+              { label: '累計 FYC (萬)', data: teamSums, backgroundColor: '#2563eb', borderRadius: 6 },
+              { label: '本月目標 (萬)', data: teamTargets, backgroundColor: '#e2e8f0', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
+              x: { grid: { display: false }, ticks: { font: { size: 12 } } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderManpower() {
+      const stageBadge = {
+        '初步接觸': 'bg-slate-100 text-slate-700',
+        '參加創說會': 'bg-blue-100 text-blue-700',
+        '準備考照': 'bg-amber-100 text-amber-800',
+        '已登錄報聘': 'bg-emerald-100 text-emerald-800'
+      };
+      const items = state.recruits.filter(r => stageFilter === 'all' || r.stage === stageFilter);
+      const listEl = document.getElementById('recruit-list');
+      if (!items.length) {
+        listEl.innerHTML = `<div class="p-6 text-center text-slate-400 text-sm bg-slate-50 rounded-xl">此階段目前沒有追蹤名單</div>`;
+      } else {
+        listEl.innerHTML = items.map(r => {
+          const idx = STAGES.indexOf(r.stage);
+          const canAdvance = idx >= 0 && idx < STAGES.length - 1;
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200 hover:border-indigo-200 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="font-bold text-slate-900 text-sm">${escapeHtml(r.name)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${stageBadge[r.stage] || 'bg-slate-100 text-slate-700'}">${escapeHtml(r.stage)}</span>
+                  <span class="text-xs text-slate-400">推薦人：${escapeHtml(r.referrer)}</span>
+                </div>
+                <p class="text-xs text-slate-600">${escapeHtml(r.background)}｜${escapeHtml(r.note)}</p>
+              </div>
+              <div class="shrink-0">
+                ${canAdvance
+                  ? `<button type="button" data-advance-id="${r.id}" class="btn-advance-stage px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">推進至「${STAGES[idx + 1]}」</button>`
+                  : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold"><i data-lucide="check" class="w-3.5 h-3.5"></i>已完成報聘</span>`}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      if (typeof lucide !== "undefined") lucide.createIcons();
+
+      // Manpower Funnel Chart
+      const counts = STAGES.map(st => state.recruits.filter(r => r.stage === st).length);
+      const ctx = document.getElementById('manpower-chart');
+      if (ctx && typeof Chart !== "undefined") {
+        if (manpowerChart) manpowerChart.destroy();
+        manpowerChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: STAGES,
+            datasets: [{
+              data: counts,
+              backgroundColor: ['#94a3b8', '#3b82f6', '#f59e0b', '#10b981'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+    }
+
+    function openRecordSaleModal() {
+      openModal('登記 12 月競賽新業績', `
+        <form id="form-record-sale" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">業務同仁姓名</label>
+            <input name="name" required placeholder="例如：林雅婷 或輸入新同仁姓名" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">所屬組別</label>
+              <select name="team" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="菁英組">菁英組</option>
+                <option value="飛鷹組">飛鷹組</option>
+                <option value="新銳組">新銳組</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">本次成交件數</label>
+              <input name="cases" type="number" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">FYP（萬元）</label>
+              <input name="fyp" type="number" step="0.1" min="0.1" required placeholder="例如：25.0" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">FYC（萬元）</label>
+              <input name="fyc" type="number" step="0.1" min="0.1" required placeholder="例如：6.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">確認送出並更新排行</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('form-record-sale').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const name = fd.get('name').trim();
+        const team = fd.get('team');
+        const cases = Number(fd.get('cases'));
+        const fyp = Number(fd.get('fyp'));
+        const fyc = Number(fd.get('fyc'));
+        const activeComp = getActiveComp();
+        if (!activeComp) {
+          showToast('請先建立一場進行中的競賽！');
+          return;
+        }
+        const existing = activeComp.leaderboard.find(r => r.name === name);
+        if (existing) {
+          existing.cases += cases;
+          existing.fyp = Number((existing.fyp + fyp).toFixed(1));
+          existing.fyc = Number((existing.fyc + fyc).toFixed(1));
+        } else {
+          activeComp.leaderboard.push({ id: 'r' + Date.now(), name, team, cases, fyp, fyc });
+        }
+        saveState();
+        updateKPIs();
+        renderCompetition();
+        closeModal();
+        showToast(`已登記 ${name} 新業績 +${fyc} 萬 FYC，排行榜已即時更新！`);
+      });
+    }
+
+    function openNewBulletinModal() {
+      openModal('發布通訊處新快報', `
+        <form id="form-new-bulletin" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">快報分類</label>
+            <select name="category" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="獎勵布達">獎勵布達</option>
+              <option value="榮譽快報">榮譽快報</option>
+              <option value="法遵停售">法遵停售</option>
+              <option value="行政公告">行政公告</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">快報標題</label>
+            <input name="title" required placeholder="例如：本週破蛋英雄榜出爐！" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">重點摘要</label>
+            <textarea name="summary" rows="3" required placeholder="輸入要公告給同仁的重點內容..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">立即發布</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('form-new-bulletin').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.bulletins.unshift({
+          id: 'b' + Date.now(),
+          category: fd.get('category'),
+          date: '2026-12-06',
+          pinned: false,
+          title: fd.get('title').trim(),
+          summary: fd.get('summary').trim(),
+          detail: fd.get('summary').trim()
+        });
+        saveState();
+        renderBulletins();
+        closeModal();
+        showToast('新快報已發布至首頁！');
+      });
+    }
+
+    function openAddRecruitModal() {
+      openModal('新增準增員追蹤名單', `
+        <form id="form-add-recruit" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">對象稱呼（建議去識別化）</label>
+              <input name="name" required placeholder="例如：李小姐" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">推薦同仁</label>
+              <input name="referrer" required placeholder="例如：林雅婷" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">現職背景</label>
+              <input name="background" required placeholder="例如：門市店長 3 年" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">目前階段</label>
+              <select name="stage" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                ${STAGES.map(s => `<option value="${s}">${s}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">跟進備註</label>
+            <input name="note" required placeholder="例如：預計邀約下週四創說會" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">加入追蹤表</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('form-add-recruit').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.recruits.unshift({
+          id: 'm' + Date.now(),
+          name: fd.get('name').trim(),
+          referrer: fd.get('referrer').trim(),
+          background: fd.get('background').trim(),
+          stage: fd.get('stage'),
+          note: fd.get('note').trim()
+        });
+        saveState();
+        updateKPIs();
+        renderManpower();
+        closeModal();
+        showToast('已將新準增員對象加入追蹤名單！');
+      });
+    }
+
+    function readFileAsDataUrl(file, cb) {
+      if (!file) { cb(''); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 640;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          try {
+            const compressed = canvas.toDataURL('image/jpeg', 0.72);
+            cb(compressed.length < 48000 ? compressed : canvas.toDataURL('image/jpeg', 0.45));
+          } catch (e) {
+            cb(reader.result);
+          }
+        };
+        img.onerror = () => cb(reader.result);
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openNewCompModal() {
+      openModal('上線新競賽與海報', `
+        <form id="form-new-comp" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">新競賽名稱</label>
+            <input name="name" required placeholder="例如：2027年1月 開門紅衝刺競賽" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">競賽期間</label>
+              <input name="period" required placeholder="2027/01/01 - 2027/01/31" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">目標 FYC（萬元）</label>
+              <input name="fycTarget" type="number" min="10" value="320" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">獎勵辦法摘要</label>
+            <textarea name="rewardNote" rows="2" required placeholder="例如：開門紅首週成交即贈紅包，達標加碼春酒抽獎..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">上傳競賽海報圖片（選填，未上傳將自動產生）</label>
+            <input name="posterFile" type="file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-semibold hover:file:bg-blue-100" />
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">立即上線新競賽</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('form-new-comp').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const file = fd.get('posterFile');
+        readFileAsDataUrl(file && file.size > 0 ? file : null, (posterData) => {
+          const newId = 'c' + Date.now();
+          state.competitions.unshift({
+            id: newId,
+            name: fd.get('name').trim(),
+            period: fd.get('period').trim(),
+            status: '進行中',
+            rewardNote: fd.get('rewardNote').trim(),
+            fycTarget: Number(fd.get('fycTarget')) || 300,
+            posterColors: ['#0f766e', '#0d9488', '#fde047'],
+            poster: posterData || '',
+            leaderboard: []
+          });
+          state.activeCompetitionId = newId;
+          saveState();
+          updateKPIs();
+          renderCompetition();
+          closeModal();
+          showToast('新競賽已上線！可開始登記本期業績。');
+        });
+      });
+    }
+
+    function openAddEventModal() {
+      openModal('新增活動與海報', `
+        <form id="form-add-event" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">活動分類</label>
+              <select name="category" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                <option value="早會培訓">早會培訓</option>
+                <option value="增員創說會">增員創說會</option>
+                <option value="客戶產說會">客戶產說會</option>
+                <option value="團隊聯誼">團隊聯誼</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">名額上限</label>
+              <input name="capacity" type="number" min="5" value="40" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">活動名稱</label>
+            <input name="title" required placeholder="例如：2027 開春實戰早會講座" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">日期與時間</label>
+              <input name="date" required placeholder="2027-01-05 (二) 09:00" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">地點</label>
+              <input name="location" required placeholder="大安一處 A 會議室" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">上傳活動海報圖片（選填）</label>
+            <input name="posterFile" type="file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-semibold" />
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">上架活動</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('form-add-event').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const file = fd.get('posterFile');
+        readFileAsDataUrl(file && file.size > 0 ? file : null, (posterData) => {
+          state.events.unshift({
+            id: 'e' + Date.now(),
+            category: fd.get('category'),
+            title: fd.get('title').trim(),
+            date: fd.get('date').trim(),
+            time: '',
+            location: fd.get('location').trim(),
+            speaker: '大安一處主辦',
+            capacity: Number(fd.get('capacity')) || 40,
+            registered: 1,
+            joined: false,
+            poster: posterData || ''
+          });
+          saveState();
+          updateKPIs();
+          renderEvents();
+          closeModal();
+          showToast('新活動與海報已上架！');
+        });
+      });
+    }
+
+    function openAddProductModal() {
+      openModal('新增主力商品與 DM 海報', `
+        <form id="form-add-product" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">商品類別</label>
+              <select name="category" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                <option value="醫療實支">醫療實支</option>
+                <option value="美元利變">美元利變</option>
+                <option value="重大傷病">重大傷病</option>
+                <option value="長照退休">長照退休</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">強調標籤</label>
+              <input name="tag" required placeholder="例如：新商品上市" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">商品名稱</label>
+            <input name="name" required placeholder="例如：金安心終身醫療專案" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">商品亮點</label>
+            <textarea name="highlight" rows="2" required placeholder="簡述保障特色與優勢..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">上傳商品 DM 海報圖片（選填）</label>
+            <input name="posterFile" type="file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-semibold" />
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">上架商品</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('form-add-product').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const file = fd.get('posterFile');
+        readFileAsDataUrl(file && file.size > 0 ? file : null, (posterData) => {
+          state.products.unshift({
+            id: 'p' + Date.now(),
+            category: fd.get('category'),
+            name: fd.get('name').trim(),
+            tag: fd.get('tag').trim(),
+            tagType: 'primary',
+            highlight: fd.get('highlight').trim(),
+            target: '依商品核保規則與客戶需求規劃',
+            fycNote: '本月重點推薦專案',
+            script: fd.get('highlight').trim(),
+            poster: posterData || ''
+          });
+          saveState();
+          renderProducts();
+          closeModal();
+          showToast('新主力商品與 DM 已上架！');
+        });
+      });
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== 'panel-' + tabName);
+      });
+      if (tabName === 'competition') renderCompetition();
+      if (tabName === 'manpower') renderManpower();
+    }
+
+    function bindEvents() {
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Header & banner buttons
+      document.getElementById('btn-quick-record').addEventListener('click', openRecordSaleModal);
+      document.getElementById('btn-comp-add').addEventListener('click', openRecordSaleModal);
+      document.getElementById('btn-new-bulletin').addEventListener('click', openNewBulletinModal);
+      document.getElementById('btn-add-recruit').addEventListener('click', openAddRecruitModal);
+      document.getElementById('btn-new-comp').addEventListener('click', openNewCompModal);
+
+      // Semiannual vs Monthly sub-tab toggle
+      document.querySelectorAll('.comp-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          compMode = btn.dataset.compMode;
+          document.querySelectorAll('.comp-mode-btn').forEach(b => {
+            const active = b.dataset.compMode === compMode;
+            b.className = `comp-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${active ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'}`;
+          });
+          document.getElementById('comp-view-semiannual').classList.toggle('hidden', compMode !== 'semiannual');
+          document.getElementById('comp-view-monthly').classList.toggle('hidden', compMode !== 'monthly');
+          if (compMode === 'monthly') renderCompetition();
+        });
+      });
+
+      // Peak Excel upload, threshold slider, group filter, full modal, download
+      document.getElementById('peak-excel-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const data = new Uint8Array(evt.target.result);
+            const wb = XLSX.read(data, { type: 'array' });
+            parsePeakWorkbook(wb, file.name);
+          } catch (err) {
+            showToast('讀取 Excel 失敗，請確認檔案為 .xlsx 或 .xls 格式');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+        e.target.value = '';
+      });
+      document.getElementById('peak-threshold-range').addEventListener('input', (e) => {
+        peakThreshold = Number(e.target.value);
+        renderPeakDashboard();
+      });
+      document.getElementById('peak-qual-group-filter').addEventListener('change', (e) => {
+        peakQualGroup = e.target.value;
+        renderPeakDashboard();
+      });
+      document.getElementById('btn-peak-full-modal').addEventListener('click', openPeakFullModal);
+      document.getElementById('btn-peak-download').addEventListener('click', downloadPeakExcel);
+      document.getElementById('btn-add-event').addEventListener('click', openAddEventModal);
+      document.getElementById('btn-add-product').addEventListener('click', openAddProductModal);
+
+      // Global poster file input change handler
+      document.getElementById('poster-file-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !pendingPosterTarget) return;
+        readFileAsDataUrl(file, (dataUrl) => {
+          const { type, id } = pendingPosterTarget;
+          if (type === 'event') {
+            const item = state.events.find(x => x.id === id);
+            if (item) { item.poster = dataUrl; renderEvents(); }
+          } else if (type === 'product') {
+            const item = state.products.find(x => x.id === id);
+            if (item) { item.poster = dataUrl; renderProducts(); }
+          } else if (type === 'competition') {
+            const item = state.competitions.find(x => x.id === id);
+            if (item) { item.poster = dataUrl; renderCompetition(); }
+          }
+          saveState();
+          showToast('海報圖片已更新！');
+          pendingPosterTarget = null;
+        });
+      });
+
+      // Global delegation for poster preview & upload buttons
+      document.addEventListener('click', (e) => {
+        const uploadBtn = e.target.closest('.btn-upload-poster');
+        if (uploadBtn) {
+          e.stopPropagation();
+          triggerPosterUpload(uploadBtn.dataset.uploadType, uploadBtn.dataset.uploadId);
+          return;
+        }
+        const previewEl = e.target.closest('.btn-preview-poster');
+        if (previewEl) {
+          const type = previewEl.dataset.previewType;
+          const id = previewEl.dataset.previewId;
+          if (type === 'event') {
+            const ev = state.events.find(x => x.id === id);
+            if (ev) openPosterLightbox(ev.title, getEventPoster(ev), 'event', id);
+          } else if (type === 'product') {
+            const pr = state.products.find(x => x.id === id);
+            if (pr) openPosterLightbox(pr.name, getProductPoster(pr), 'product', id);
+          } else if (type === 'competition') {
+            const cp = state.competitions.find(x => x.id === id);
+            if (cp) openPosterLightbox(cp.name, getCompPoster(cp), 'competition', id);
+          }
+          return;
+        }
+        const delEventBtn = e.target.closest('.btn-delete-event');
+        if (delEventBtn) {
+          e.stopPropagation();
+          const id = delEventBtn.dataset.deleteEvent;
+          state.events = state.events.filter(x => x.id !== id);
+          saveState();
+          updateKPIs();
+          renderEvents();
+          showToast('已下架該活動');
+          return;
+        }
+        const delProdBtn = e.target.closest('.btn-delete-product');
+        if (delProdBtn) {
+          e.stopPropagation();
+          const id = delProdBtn.dataset.deleteProduct;
+          state.products = state.products.filter(x => x.id !== id);
+          saveState();
+          renderProducts();
+          showToast('已下架該商品');
+          return;
+        }
+        const switchCompBtn = e.target.closest('.btn-switch-comp');
+        if (switchCompBtn) {
+          state.activeCompetitionId = switchCompBtn.dataset.compId;
+          saveState();
+          updateKPIs();
+          renderCompetition();
+          return;
+        }
+        const delCompBtn = e.target.closest('.btn-delete-comp');
+        if (delCompBtn) {
+          const id = delCompBtn.dataset.deleteComp;
+          const target = state.competitions.find(x => x.id === id);
+          if (!target) return;
+          openModal('確認刪除／下架競賽', `
+            <p class="text-sm text-slate-600 mb-4">確定要刪除「<strong>${escapeHtml(target.name)}</strong>」及其海報與排行榜資料嗎？（示範環境下可隨時點右上角重設按鈕恢復）</p>
+            <div class="flex justify-end gap-2">
+              <button type="button" id="cancel-del-comp" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold">取消</button>
+              <button type="button" id="confirm-del-comp" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">確認刪除</button>
+            </div>
+          `);
+          document.getElementById('cancel-del-comp').addEventListener('click', closeModal);
+          document.getElementById('confirm-del-comp').addEventListener('click', () => {
+            state.competitions = state.competitions.filter(x => x.id !== id);
+            state.activeCompetitionId = state.competitions[0] ? state.competitions[0].id : null;
+            saveState();
+            updateKPIs();
+            renderCompetition();
+            closeModal();
+            showToast(`已刪除競賽「${target.name}」`);
+          });
+        }
+      });
+      document.getElementById('btn-close-banner').addEventListener('click', () => {
+        document.getElementById('urgent-banner').classList.add('hidden');
+      });
+      document.getElementById('btn-banner-detail').addEventListener('click', () => {
+        const b = state.bulletins.find(item => item.id === 'b2');
+        if (b) {
+          openModal(b.title, `<p class="whitespace-pre-line leading-relaxed text-slate-700">${escapeHtml(b.detail)}</p>`);
+        }
+      });
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        saveState();
+        renderAll();
+        showToast('已重設為初始示範資料');
+      });
+
+      // Modal close
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-backdrop') closeModal();
+      });
+
+      // Quick tools sidebar
+      document.querySelectorAll('.quick-tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => showToast(btn.dataset.quickToast));
+      });
+
+      // Bulletin filters & detail delegation
+      document.getElementById('bulletin-filters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-chip');
+        if (!btn) return;
+        bulletinFilter = btn.dataset.filter;
+        document.querySelectorAll('#bulletin-filters .filter-chip').forEach(c => {
+          const active = c === btn;
+          c.className = `filter-chip px-3 py-1.5 rounded-full text-xs font-medium ${active ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`;
+        });
+        renderBulletins();
+      });
+      document.getElementById('bulletin-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-view-bulletin');
+        if (!btn) return;
+        const b = state.bulletins.find(x => x.id === btn.dataset.bulletinId);
+        if (b) {
+          openModal(b.title, `
+            <div class="flex items-center gap-2 mb-3 text-xs text-slate-500">
+              <span class="px-2 py-0.5 rounded-full font-semibold ${badgeClass(b.category)}">${escapeHtml(b.category)}</span>
+              <span>發布日期：${escapeHtml(b.date)}</span>
+            </div>
+            <p class="whitespace-pre-line leading-relaxed text-slate-700">${escapeHtml(b.detail)}</p>
+          `);
+        }
+      });
+
+      // Event filters & toggle delegation
+      document.getElementById('event-filters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.event-filter-chip');
+        if (!btn) return;
+        eventFilter = btn.dataset.filter;
+        document.querySelectorAll('#event-filters .event-filter-chip').forEach(c => {
+          const active = c === btn;
+          c.className = `event-filter-chip px-3 py-1.5 rounded-full text-xs font-medium ${active ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`;
+        });
+        renderEvents();
+      });
+      document.getElementById('events-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-toggle-event');
+        if (!btn) return;
+        const ev = state.events.find(x => x.id === btn.dataset.eventId);
+        if (!ev) return;
+        if (ev.joined) {
+          ev.joined = false;
+          ev.registered = Math.max(0, ev.registered - 1);
+          showToast(`已取消報名「${ev.title}」`);
+        } else {
+          ev.joined = true;
+          ev.registered = Math.min(ev.capacity, ev.registered + 1);
+          showToast(`報名成功！「${ev.title}」已加入您的行程`);
+        }
+        saveState();
+        updateKPIs();
+        renderEvents();
+      });
+
+      // Product filters, search & modal
+      document.getElementById('product-filters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.product-filter-chip');
+        if (!btn) return;
+        productFilter = btn.dataset.filter;
+        document.querySelectorAll('#product-filters .product-filter-chip').forEach(c => {
+          const active = c === btn;
+          c.className = `product-filter-chip px-3 py-1.5 rounded-full text-xs font-medium ${active ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`;
+        });
+        renderProducts();
+      });
+      document.getElementById('product-search').addEventListener('input', (e) => {
+        productQuery = e.target.value;
+        renderProducts();
+      });
+      document.getElementById('products-grid').addEventListener('click', (e) => {
+        const viewBtn = e.target.closest('.btn-view-product');
+        if (viewBtn) {
+          const p = state.products.find(x => x.id === viewBtn.dataset.productId);
+          if (p) {
+            openModal(p.name, `
+              <div class="space-y-3">
+                <div class="p-3 rounded-xl bg-blue-50 border border-blue-100">
+                  <p class="text-xs font-bold text-blue-800 mb-1">建議切入話術（內部參考）</p>
+                  <p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(p.script)}</p>
+                </div>
+                <div class="text-xs space-y-1.5 text-slate-600">
+                  <p><strong>商品亮點：</strong>${escapeHtml(p.highlight)}</p>
+                  <p><strong>目標客群：</strong>${escapeHtml(p.target)}</p>
+                  <p><strong>業績定位：</strong>${escapeHtml(p.fycNote)}</p>
+                </div>
+                <div class="pt-2 flex justify-end">
+                  <button type="button" id="modal-copy-script" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>複製這段話術</span>
+                  </button>
+                </div>
+              </div>
+            `);
+            document.getElementById('modal-copy-script').addEventListener('click', () => copyText(p.script));
+          }
+          return;
+        }
+        const copyBtn = e.target.closest('.btn-copy-script');
+        if (copyBtn) {
+          const p = state.products.find(x => x.id === copyBtn.dataset.copyScript);
+          if (p) copyText(p.script);
+        }
+      });
+
+      // Team filter
+      document.getElementById('team-filters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.team-filter-chip');
+        if (!btn) return;
+        teamFilter = btn.dataset.team;
+        document.querySelectorAll('#team-filters .team-filter-chip').forEach(c => {
+          const active = c === btn;
+          c.className = `team-filter-chip px-2.5 py-1 rounded-lg text-xs font-medium ${active ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+        });
+        renderCompetition();
+      });
+
+      // Manpower stage filter & advance
+      document.getElementById('stage-filter').addEventListener('change', (e) => {
+        stageFilter = e.target.value;
+        renderManpower();
+      });
+      document.getElementById('recruit-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-advance-stage');
+        if (!btn) return;
+        const r = state.recruits.find(x => x.id === btn.dataset.advanceId);
+        if (!r) return;
+        const idx = STAGES.indexOf(r.stage);
+        if (idx >= 0 && idx < STAGES.length - 1) {
+          r.stage = STAGES[idx + 1];
+          saveState();
+          updateKPIs();
+          renderManpower();
+          showToast(`已將 ${r.name} 推進至「${r.stage}」`);
+        }
+      });
+    }
+
+    let compMode = 'semiannual';
+    let peakThreshold = 70;
+    let peakQualGroup = 'all';
+
+    // Sample data mirroring the exact schema of《新高峰(受理繳費)》Excel
+    let peakData = {
+      sheetName: '新高峰(受理繳費)',
+      fileName: '大安一處_新高峰快報_示範.xlsx',
+      isUploaded: false,
+      periodText: '受理繳費業績（7/2～12/3）＋不定期增額（核保）｜本快報僅供參考，正式名單以競賽結束公布為準',
+      rows: [
+        { branch: '大安一處', unit: '示範A組', name: '林代表', group: '40', badge: 'M助', weighted: 4894595, actual: 18487764, wRate: '已達', aRate: '-', wGap: '已達', aGap: '-' },
+        { branch: '大安一處', unit: '示範B區', name: '陳代表', group: '10', badge: 'M助', weighted: 4460882, actual: 1468945, wRate: '已達', aRate: '-', wGap: '已達', aGap: '-' },
+        { branch: '大安一處', unit: '示範C區', name: '張代表', group: '50', badge: '新高', weighted: 4163725, actual: 37149699, wRate: '已達', aRate: '已達', wGap: '已達', aGap: '已達' },
+        { branch: '大安一處', unit: '示範D組', name: '王代表', group: '40', badge: '新高', weighted: 3475695, actual: 1158565, wRate: '已達', aRate: '-', wGap: '已達', aGap: '-' },
+        { branch: '大安一處', unit: '示範C區', name: '郭代表', group: '10', badge: '新高', weighted: 802500, actual: 16000000, wRate: '-', aRate: '已達', wGap: '-', aGap: '已達' },
+        { branch: '大安一處', unit: '示範E組', name: '李代表', group: '40', badge: '', weighted: 3003885, actual: 3577419, wRate: 93.87, aRate: 15.55, wGap: -196115, aGap: -19422581 },
+        { branch: '大安一處', unit: '示範F組', name: '林主管', group: '30', badge: '', weighted: 2411032, actual: 6445169, wRate: 90.98, aRate: 32.23, wGap: -238968, aGap: -13554831 },
+        { branch: '大安一處', unit: '示範G區', name: '劉代表', group: '10', badge: '獎助', weighted: 1991547, actual: 940078, wRate: 90.52, aRate: 5.88, wGap: -208453, aGap: -15059922 },
+        { branch: '大安一處', unit: '示範H組', name: '許代表', group: '40', badge: '', weighted: 2676785, actual: 1944502, wRate: 83.65, aRate: 8.45, wGap: -523215, aGap: -21055498 },
+        { branch: '大安一處', unit: '示範I區', name: '洪代表', group: '10', badge: '獎助', weighted: 1730570, actual: 4095550, wRate: 78.66, aRate: 25.60, wGap: -469430, aGap: -11904450 },
+        { branch: '大安一處', unit: '示範J組', name: '王主管', group: '40', badge: '', weighted: 2282359, actual: 1063198, wRate: 71.32, aRate: 4.62, wGap: -917641, aGap: -21936802 },
+        { branch: '大安一處', unit: '示範K組', name: '湯代表', group: '5', badge: '', weighted: 1180755, actual: 435386, wRate: 65.60, aRate: '-', wGap: -619245, aGap: '-' }
+      ]
+    };
+
+    function fmtNum(v) {
+      if (v === null || v === undefined || v === '' || v === '-') return '-';
+      const n = Number(v);
+      if (Number.isNaN(n)) return String(v);
+      return Math.round(n).toLocaleString('zh-TW');
+    }
+
+    function fmtPct(v) {
+      if (v === '已達') return '已達';
+      if (v === null || v === undefined || v === '' || v === '-') return '-';
+      const n = Number(v);
+      if (Number.isNaN(n)) return String(v);
+      return n.toFixed(1) + '%';
+    }
+
+    function fmtGap(v) {
+      if (v === '已達') return '已達';
+      if (v === null || v === undefined || v === '' || v === '-') return '-';
+      const n = Number(v);
+      if (Number.isNaN(n)) return String(v);
+      return '缺 ' + Math.abs(Math.round(n)).toLocaleString('zh-TW');
+    }
+
+    function isPeakQualified(r) {
+      return r.wRate === '已達' || r.aRate === '已達' || r.badge === 'M助' || r.badge === '新高' || r.badge === '高峰';
+    }
+
+    function getBestProgress(r) {
+      if (isPeakQualified(r)) return 100;
+      const vals = [];
+      if (typeof r.wRate === 'number' && !Number.isNaN(r.wRate)) vals.push(r.wRate);
+      if (typeof r.aRate === 'number' && !Number.isNaN(r.aRate)) vals.push(r.aRate);
+      return vals.length ? Math.max(...vals) : 0;
+    }
+
+    function parsePeakWorkbook(wb, fileName) {
+      const sheetName = wb.SheetNames[0];
+      const ws = wb.Sheets[sheetName];
+      const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+      // Detect header row (row containing 通訊處 and 姓名)
+      let headerIdx = -1;
+      for (let i = 0; i < Math.min(aoa.length, 15); i++) {
+        const rowStr = aoa[i].map(c => String(c || '').trim());
+        if (rowStr.includes('姓名') && (rowStr.includes('通訊處') || rowStr.includes('組名'))) {
+          headerIdx = i;
+          break;
+        }
+      }
+      if (headerIdx === -1) headerIdx = 5; // Fallback to Row 6
+
+      // Extract period text from rows above header
+      let periodText = '已匯入最新公司半年競賽報表｜本快報僅供參考，最後以競賽結束正式名單為準';
+      for (let i = 0; i < headerIdx; i++) {
+        const found = aoa[i].find(c => String(c || '').includes('業績') || String(c || '').includes('受理'));
+        if (found) { periodText = String(found).trim(); break; }
+      }
+
+      const headers = aoa[headerIdx].map(c => String(c || '').replace(/\s+/g, ''));
+      const findCol = (pred, fallback) => {
+        const idx = headers.findIndex(pred);
+        return idx >= 0 ? idx : fallback;
+      };
+      const idxBranch = findCol(h => h.includes('通訊處'), 0);
+      const idxUnit = findCol(h => h.includes('組名'), 1);
+      const idxName = findCol(h => h === '姓名', 2);
+      const idxGroup = findCol(h => h.includes('競賽組別'), 3);
+      const idxBadge = findCol(h => h === '達標', 5);
+      const idxWeighted = findCol(h => h.includes('加權'), 6);
+      const idxActual = findCol(h => h === '實收', 7);
+
+      // In standard 高峰/新高峰 sheet, cols 12,13 = 達成率(加權,實收), cols 14,15 = 尚缺業績(加權,實收)
+      const idxWRate = 12;
+      const idxARate = 13;
+      const idxWGap = 14;
+      const idxAGap = 15;
+
+      const rows = [];
+      for (let r = headerIdx + 1; r < aoa.length; r++) {
+        const line = aoa[r];
+        const name = String(line[idxName] || '').trim();
+        const branch = String(line[idxBranch] || '').trim();
+        if (!name || !branch || name === '總計' || name === '合計') continue;
+        const parseVal = (v) => {
+          if (v === '' || v === null || v === undefined) return '-';
+          const s = String(v).trim();
+          if (s === '已達' || s === '-') return s;
+          const n = Number(s.replace(/,/g, '').replace(/%/g, ''));
+          return Number.isNaN(n) ? s : n;
+        };
+        rows.push({
+          branch,
+          unit: String(line[idxUnit] || '').trim(),
+          name,
+          group: String(line[idxGroup] || '').trim(),
+          badge: String(line[idxBadge] || '').trim(),
+          weighted: Number(line[idxWeighted]) || 0,
+          actual: Number(line[idxActual]) || 0,
+          wRate: parseVal(line[idxWRate]),
+          aRate: parseVal(line[idxARate]),
+          wGap: parseVal(line[idxWGap]),
+          aGap: parseVal(line[idxAGap])
+        });
+      }
+
+      if (!rows.length) {
+        showToast('無法從此 Excel 解析出人員資料，請確認檔案格式。');
+        return;
+      }
+
+      peakData = {
+        sheetName,
+        fileName,
+        isUploaded: true,
+        periodText,
+        rows
+      };
+      renderPeakDashboard();
+      showToast(`已成功匯入「${fileName}」，共解析 ${rows.length} 位同仁資料！`);
+    }
+
+    function renderPeakDashboard() {
+      const isNewPeak = peakData.sheetName.includes('新高峰');
+      document.getElementById('peak-season-badge').textContent = isNewPeak ? '下半年・新高峰' : '上半年・高峰';
+      document.getElementById('peak-title').textContent = `大安一處｜${peakData.sheetName} 競賽進度快報`;
+      document.getElementById('peak-period').textContent = peakData.periodText;
+      document.getElementById('peak-source-badge').textContent = peakData.isUploaded
+        ? `已載入檔案：${peakData.fileName}`
+        : '示範報表格式（點右側可直接上傳你們的活頁簿6.xlsx）';
+
+      const qualified = peakData.rows
+        .filter(isPeakQualified)
+        .sort((a, b) => b.weighted - a.weighted);
+
+      const near = peakData.rows
+        .filter(r => !isPeakQualified(r) && getBestProgress(r) >= peakThreshold)
+        .sort((a, b) => getBestProgress(b) - getBestProgress(a));
+
+      const mAward = peakData.rows.filter(r => r.badge.includes('M助')).length;
+      const tripAward = peakData.rows.filter(r => r.badge.includes('獎助')).length;
+
+      document.getElementById('peak-stat-total').textContent = peakData.rows.length;
+      document.getElementById('peak-stat-qualified').textContent = qualified.length;
+      document.getElementById('peak-stat-near').textContent = near.length;
+      document.getElementById('peak-stat-awards').textContent = `${mAward} / ${tripAward}`;
+      document.getElementById('peak-threshold-label').textContent = peakThreshold;
+
+      // Populate group filter dynamically
+      const groupSelect = document.getElementById('peak-qual-group-filter');
+      const groups = [...new Set(qualified.map(r => r.group).filter(Boolean))].sort((a, b) => Number(a) - Number(b));
+      const prevVal = peakQualGroup;
+      groupSelect.innerHTML = `<option value="all">全部競賽組別 (${qualified.length}人)</option>` +
+        groups.map(g => `<option value="${escapeHtml(g)}" ${prevVal === g ? 'selected' : ''}>${escapeHtml(g)} 組</option>`).join('');
+
+      const filteredQual = qualified.filter(r => peakQualGroup === 'all' || r.group === peakQualGroup);
+      document.getElementById('peak-qualified-body').innerHTML = filteredQual.length ? filteredQual.map((r, idx) => {
+        const method = r.wRate === '已達' && r.aRate === '已達' ? '加權＋實收雙達' : (r.aRate === '已達' ? '實收達標' : '加權達標');
+        const badgeCls = r.badge.includes('M助') ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800';
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 font-bold ${idx < 3 ? 'text-amber-600' : 'text-slate-500'}">#${idx + 1}</td>
+            <td class="py-2.5 text-slate-600">${escapeHtml(r.unit)}</td>
+            <td class="py-2.5 font-bold text-slate-900">${escapeHtml(r.name)}</td>
+            <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs">${escapeHtml(r.group)}</span></td>
+            <td class="py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${badgeCls}">${escapeHtml(r.badge || '已達標')}</span></td>
+            <td class="py-2.5 text-right font-bold text-blue-700">${fmtNum(r.weighted)}</td>
+            <td class="py-2.5 text-right text-slate-600">${fmtNum(r.actual)}</td>
+            <td class="py-2.5 text-center"><span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-xs font-medium">${method}</span></td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="8" class="py-6 text-center text-slate-400 text-xs">此組別目前尚無達標同仁</td></tr>`;
+
+      document.getElementById('peak-near-body').innerHTML = near.length ? near.map(r => {
+        const best = getBestProgress(r);
+        return `
+          <tr class="hover:bg-rose-50/40">
+            <td class="py-2.5 text-slate-600">${escapeHtml(r.unit)}</td>
+            <td class="py-2.5 font-bold text-slate-900">
+              ${escapeHtml(r.name)}
+              ${r.badge ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-100 text-sky-700">${escapeHtml(r.badge)}</span>` : ''}
+            </td>
+            <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs">${escapeHtml(r.group)}</span></td>
+            <td class="py-2.5 w-32">
+              <div class="flex items-center gap-2">
+                <div class="w-16 bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                  <div class="${best >= 85 ? 'bg-rose-500' : 'bg-amber-500'} h-1.5 rounded-full" style="width: ${Math.min(100, best)}%"></div>
+                </div>
+                <span class="text-xs font-bold ${best >= 85 ? 'text-rose-600' : 'text-amber-700'}">${best.toFixed(1)}%</span>
+              </div>
+            </td>
+            <td class="py-2.5 text-right text-slate-700 font-medium">${fmtPct(r.wRate)}</td>
+            <td class="py-2.5 text-right font-bold text-rose-600">${fmtGap(r.wGap)}</td>
+            <td class="py-2.5 text-right text-slate-600">${fmtPct(r.aRate)}</td>
+            <td class="py-2.5 text-right text-slate-600">${fmtGap(r.aGap)}</td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="8" class="py-6 text-center text-slate-400 text-xs">目前沒有進度 ≥ ${peakThreshold}% 的未達標同仁，可調低門檻滑桿查看更多名單</td></tr>`;
+
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    function openPeakFullModal() {
+      openModal(`${peakData.sheetName}｜完整資料查詢（共 ${peakData.rows.length} 筆）`, `
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="peak-full-search" type="text" placeholder="輸入姓名、組名或組別快速篩選..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" id="peak-modal-dl" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i><span>下載完整 Excel</span>
+            </button>
+          </div>
+          <div class="max-h-[55vh] overflow-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 sticky top-0 text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="p-2">組名</th>
+                  <th class="p-2">姓名</th>
+                  <th class="p-2">組別</th>
+                  <th class="p-2">達標</th>
+                  <th class="p-2 text-right">加權保費</th>
+                  <th class="p-2 text-right">加權進度/缺額</th>
+                  <th class="p-2 text-right">實收進度/缺額</th>
+                </tr>
+              </thead>
+              <tbody id="peak-full-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      `);
+      const renderRows = (q) => {
+        const kw = q.trim().toLowerCase();
+        const list = peakData.rows.filter(r => !kw || r.name.toLowerCase().includes(kw) || r.unit.toLowerCase().includes(kw) || r.group.toLowerCase().includes(kw));
+        document.getElementById('peak-full-tbody').innerHTML = list.slice(0, 150).map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2 text-slate-600">${escapeHtml(r.unit)}</td>
+            <td class="p-2 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+            <td class="p-2">${escapeHtml(r.group)}</td>
+            <td class="p-2 font-semibold text-emerald-700">${escapeHtml(r.badge || '-')}</td>
+            <td class="p-2 text-right font-medium text-blue-700">${fmtNum(r.weighted)}</td>
+            <td class="p-2 text-right">${r.wRate === '已達' ? '<span class="text-emerald-600 font-semibold">已達</span>' : `${fmtPct(r.wRate)} / <span class="text-rose-600">${fmtGap(r.wGap)}</span>`}</td>
+            <td class="p-2 text-right">${r.aRate === '已達' ? '<span class="text-emerald-600 font-semibold">已達</span>' : `${fmtPct(r.aRate)} / ${fmtGap(r.aGap)}`}</td>
+          </tr>
+        `).join('') + (list.length > 150 ? `<tr><td colspan="7" class="p-2 text-center text-slate-400">僅顯示前 150 筆，請輸入姓名關鍵字縮小範圍或直接下載 Excel</td></tr>` : '');
+      };
+      renderRows('');
+      document.getElementById('peak-full-search').addEventListener('input', (e) => renderRows(e.target.value));
+      document.getElementById('peak-modal-dl').addEventListener('click', downloadPeakExcel);
+    }
+
+    function downloadPeakExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Excel 匯出模組載入中，請稍候再試');
+        return;
+      }
+      const exportRows = peakData.rows.map(r => ({
+        '通訊處': r.branch,
+        '組名': r.unit,
+        '姓名': r.name,
+        '競賽組別': r.group,
+        '達標': r.badge,
+        '加權保費(含ESG)': r.weighted,
+        '實收保費': r.actual,
+        '加權達成率(%)': r.wRate,
+        '實收達成率(%)': r.aRate,
+        '尚缺加權業績': r.wGap,
+        '尚缺實收業績': r.aGap
+      }));
+      const ws = XLSX.utils.json_to_sheet(exportRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, peakData.sheetName.slice(0, 30));
+      XLSX.writeFile(wb, peakData.fileName || '大安一處_半年競賽完整報表.xlsx');
+      showToast('已開始下載完整 Excel 報表！');
+    }
+
+    function renderAll() {
+      updateKPIs();
+      renderBulletins();
+      renderEvents();
+      renderProducts();
+      renderCompetition();
+      renderPeakDashboard();
+      renderManpower();
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    function parseAoaToPeakData(aoa, sheetName, fileName) {
+      let headerIdx = -1;
+      for (let i = 0; i < Math.min(aoa.length, 15); i++) {
+        const rowStr = aoa[i].map(c => String(c || '').trim());
+        if (rowStr.includes('姓名') && (rowStr.includes('通訊處') || rowStr.includes('組名'))) {
+          headerIdx = i;
+          break;
+        }
+      }
+      if (headerIdx === -1) headerIdx = 5;
+
+      let periodText = '已同步 Google 試算表最新半年競賽報表｜本快報僅供參考，最後以正式名單為準';
+      for (let i = 0; i < headerIdx; i++) {
+        const found = aoa[i].find(c => String(c || '').includes('業績') || String(c || '').includes('受理'));
+        if (found) { periodText = String(found).trim(); break; }
+      }
+
+      const headers = (aoa[headerIdx] || []).map(c => String(c || '').replace(/\s+/g, ''));
+      const findCol = (pred, fallback) => {
+        const idx = headers.findIndex(pred);
+        return idx >= 0 ? idx : fallback;
+      };
+      const idxBranch = findCol(h => h.includes('通訊處'), 0);
+      const idxUnit = findCol(h => h.includes('組名'), 1);
+      const idxName = findCol(h => h === '姓名', 2);
+      const idxGroup = findCol(h => h.includes('競賽組別'), 3);
+      const idxBadge = findCol(h => h === '達標', 5);
+      const idxWeighted = findCol(h => h.includes('加權'), 6);
+      const idxActual = findCol(h => h === '實收', 7);
+
+      const rows = [];
+      for (let r = headerIdx + 1; r < aoa.length; r++) {
+        const line = aoa[r] || [];
+        const name = String(line[idxName] || '').trim();
+        const branch = String(line[idxBranch] || '').trim();
+        if (!name || !branch || name === '總計' || name === '合計') continue;
+        const parseVal = (v) => {
+          if (v === '' || v === null || v === undefined) return '-';
+          const s = String(v).trim();
+          if (s === '已達' || s === '-') return s;
+          const n = Number(s.replace(/,/g, '').replace(/%/g, ''));
+          return Number.isNaN(n) ? s : n;
+        };
+        rows.push({
+          branch,
+          unit: String(line[idxUnit] || '').trim(),
+          name,
+          group: String(line[idxGroup] || '').trim(),
+          badge: String(line[idxBadge] || '').trim(),
+          weighted: Number(line[idxWeighted]) || 0,
+          actual: Number(line[idxActual]) || 0,
+          wRate: parseVal(line[12]),
+          aRate: parseVal(line[13]),
+          wGap: parseVal(line[14]),
+          aGap: parseVal(line[15])
+        });
+      }
+      if (!rows.length) return false;
+      peakData = { sheetName, fileName, isUploaded: true, periodText, rows };
+      renderPeakDashboard();
+      return true;
+    }
+
+    function loadFromGoogleSheetsIfAvailable() {
+      if (!isGasEnv()) return;
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (!res) return;
+          if (res.portalState) {
+            const ps = res.portalState;
+            if (Array.isArray(ps.bulletins) && ps.bulletins.length) state.bulletins = ps.bulletins;
+            if (Array.isArray(ps.events) && ps.events.length) state.events = ps.events;
+            if (Array.isArray(ps.products) && ps.products.length) state.products = ps.products;
+            if (Array.isArray(ps.competitions) && ps.competitions.length) {
+              state.competitions = ps.competitions;
+              state.activeCompetitionId = ps.activeCompetitionId || ps.competitions[0].id;
+            }
+            if (Array.isArray(ps.recruits) && ps.recruits.length) state.recruits = ps.recruits;
+          }
+          if (res.peak && Array.isArray(res.peak.values) && res.peak.values.length) {
+            parseAoaToPeakData(res.peak.values, res.peak.sheetName || '半年競賽_最新報表', 'Google 試算表即時同步');
+          }
+          renderAll();
+          showToast('已同步大安一處 Google 試算表全站最新資料！');
+        })
+        .withFailureHandler(() => {
+          showToast('雲端試算表同步未完成，請先在 Apps Script 執行 initDatabase');
+        })
+        .getAllPortalData();
+    }
+
+    function initPortalApp() {
+      if (window.__daanPortalInited) return;
+      window.__daanPortalInited = true;
+      try {
+        bindEvents();
+        renderAll();
+        loadFromGoogleSheetsIfAvailable();
+      } catch (err) {
+        const banner = document.getElementById('urgent-banner');
+        if (banner) {
+          banner.classList.remove('hidden');
+          banner.innerHTML = '<div class="max-w-6xl mx-auto px-4 py-2 text-xs font-mono">啟動訊息：' + String(err) + '</div>';
+        }
+      }
+    }
+
+    window.switchTab = switchTab;
+    initPortalApp();
+    window.addEventListener('load', () => {
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      if (currentTab === 'competition') renderCompetition();
+      if (currentTab === 'manpower') renderManpower();
+    });
+  </script>
+</body>
+</html>
